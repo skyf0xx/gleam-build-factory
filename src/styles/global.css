@@ -46,7 +46,8 @@ nav.sections:not(:has(li)) { display: none; }
 /* Header: the name and the prism mark, nothing else. */
 header.site { border-bottom: 2px solid var(--ink); background: var(--paper); position: relative; z-index: 30; }
 header.site .wrap { display: flex; align-items: center; gap: 10px; height: calc(var(--header) - 2px); }
-header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; text-transform: uppercase; }
+header.site .name { font-weight: 500; font-size: 16px; letter-spacing: -0.01em; text-transform: uppercase; color: #27272a; }
+header.site .brand { font-weight: 800; color: var(--ink); }
 
 /* Prism strip: five equal bands. */
 .prism { display: grid; grid-template-columns: repeat(5, 1fr); }
