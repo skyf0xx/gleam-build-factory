@@ -1,0 +1,12 @@
+I want to build a HyperBEAM device with Hedgehog: an Erlang device that a HyperBEAM node serves at /~name@1.0, runnable on a local node or a PermawebOS image.
+
+1. Set up Hedgehog in this folder.
+   - If this folder already holds unrelated code, ask me whether to use a new empty folder instead, and wait for my answer.
+   - If it is not a git repository, run `git init`.
+   - If there is no `.hedgehog/` folder, run `npx @skyf0xx/hedgehog@latest init --hyperbeam-device`. That installs for Claude Code. If you are another agent, add your flag: `--cursor`, `--host=gemini`, `--host=opencode`, `--host=windsurf` or `--host=copilot`.
+   - If `.hedgehog/` already exists, run `npx @skyf0xx/hedgehog@latest core show`. If it shows a different core, stop and tell me. If it shows no core, run `npx @skyf0xx/hedgehog@latest core install hyperbeam-device`.
+   - Do the installer's printed next steps. This core runs Erlang inside Docker, so check that `docker info` succeeds. If it doesn't, tell me to install or start Docker.
+2. Ask me what I want to build: what the device does, the requests it should answer and what each returns, and where it will run (a local node or a PermawebOS image). If I'm not sure, help me shape it.
+3. Start Hedgehog's planning intake with my answer: read the `planner` agent file the installer wrote (`.claude/agents/planner.md` in Claude Code) and follow it. If a newly installed agent or skill isn't found by name, read its file directly.
+
+Don't build anything until intake is done, and don't sign or publish anything until I ask.
