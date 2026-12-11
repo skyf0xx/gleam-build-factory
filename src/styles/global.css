@@ -145,7 +145,8 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 .stage-dark .copy-status { color: #a1a1aa; }
 .stage-light .copy-status { color: var(--muted); }
 
-/* Phones: sections size to their content, the art steps back, and Copy spans the card. */
+/* Phones: sections size to their content, the art steps back, Copy spans the card,
+   and the hero title sits on the page while each tag stays one slim row. */
 @media (max-width: 767px) {
   .stage { min-height: 0; }
   .stage .wrap { padding-top: 56px; padding-bottom: 64px; }
@@ -153,7 +154,9 @@ header.site .brand { font-weight: 800; color: var(--ink); }
   .prompt-top { flex-direction: column; align-items: stretch; }
   .prompt-lead { flex: none; }
   .copy { width: 100%; margin-left: 0; }
-  .world .tag { flex-direction: column; align-items: flex-start; padding: 16px 20px; gap: 12px; }
+  .hero-title { padding: 20px var(--gutter) 18px; }
+  .hero-title .card { border: 0; padding: 0; }
+  .world .tag { flex-wrap: wrap; padding: 12px 12px 12px 20px; gap: 8px 12px; font-size: 24px; }
   .world .cta { padding: 10px 14px; font-size: 13px; }
 }
 
