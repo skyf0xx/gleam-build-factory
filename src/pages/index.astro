@@ -14,7 +14,7 @@ const sections = Object.entries(app.features)
   .map(([name]) => found[`../features/${name}/Index.astro`]?.default)
   .filter(Boolean);
 
-const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M5 13l7 7 7-7"/></svg>';
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
 ---
 <Base title="Gleam Factory" description="Two prompts that set your AI coding agent up with Hedgehog to build a HyperBEAM device or a permaweb app.">
   <section class="hero" aria-labelledby="hero-title">
@@ -27,12 +27,12 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
     <a class="world world-devices" href="#devices" data-scroll-to="devices">
       <CircuitArt class="art" />
-      <span class="tag">Devices <span class="arrow" set:html={arrow} /></span>
+      <span class="tag">Devices <span class="cta">Get the prompt <span class="cta-arrow" set:html={arrow} /></span></span>
     </a>
 
     <a class="world world-apps" href="#apps" data-scroll-to="apps">
       <BlocksArt class="art" />
-      <span class="tag">Apps <span class="arrow" set:html={arrow} /></span>
+      <span class="tag">Apps <span class="cta">Get the prompt <span class="cta-arrow" set:html={arrow} /></span></span>
     </a>
 
     <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">

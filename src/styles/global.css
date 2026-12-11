@@ -67,18 +67,21 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
 .world { position: relative; flex: 1 1 0; min-height: 260px; display: flex; align-items: flex-end; padding: var(--gutter); overflow: hidden; color: inherit; text-decoration: none; }
 .world .art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .world .tag { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius); padding: 20px 28px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
-.world .arrow { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: var(--radius); flex-shrink: 0; }
-.world .arrow svg { width: 26px; height: 26px; }
+.world .cta { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 12px 18px; border-radius: 999px; font: 700 15px/20px var(--mono); letter-spacing: 0.01em; white-space: nowrap; }
+.world .cta-arrow { display: inline-flex; }
+.world .cta-arrow svg { width: 18px; height: 18px; }
 .world-devices { background: var(--ink); }
 .world-devices .tag { background: var(--ink); color: var(--paper); border: 1px solid #ffffff4d; }
-.world-devices .arrow { background: var(--paper); color: var(--ink); }
+.world-devices .cta { background: var(--paper); color: var(--ink); }
 .world-apps { background: var(--sky); border-top: 2px solid var(--ink); justify-content: flex-end; }
 .world-apps .tag { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
-.world-apps .arrow { background: var(--red); color: var(--paper); }
+.world-apps .cta { background: var(--red); color: var(--paper); }
 .seam { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .world .art { transition: transform 120ms ease-out; }
   .world:hover .art { transform: scale(1.02); }
+  .world .cta-arrow { transition: translate 120ms ease-out; }
+  .world:hover .cta-arrow, .world:focus-visible .cta-arrow { translate: 3px 0; }
 }
 @media (min-width: 768px) {
   .hero { display: block; min-height: max(620px, calc(100svh - var(--header))); }
@@ -150,6 +153,8 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
   .prompt-top { flex-direction: column; align-items: stretch; }
   .prompt-lead { flex: none; }
   .copy { width: 100%; margin-left: 0; }
+  .world .tag { flex-direction: column; align-items: flex-start; padding: 16px 20px; gap: 12px; }
+  .world .cta { padding: 10px 14px; font-size: 13px; }
 }
 
 /* Motion: only when the visitor hasn't asked for less. The art drifts slowly;
