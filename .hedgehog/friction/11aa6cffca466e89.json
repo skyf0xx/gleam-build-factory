@@ -1,0 +1,7 @@
+{
+  "task": null,
+  "note": "Deploy signing page (tools/lib/gleam-sign.html:113,147) says only 'Signed. Waiting for the next step in the terminal…' between rounds. The user nearly closed the window before the manifest round appeared. It gives no step count, no 'keep this window open', and no sign that a new round has arrived. The permaweb-deploy skill (step 4) also doesn't tell the agent to watch for each new round and prompt the user, so the agent didn't.",
+  "logged_at": "2026-12-11T23:37:32.685Z",
+  "resolved_at": "2026-12-11T23:38:17.124Z",
+  "resolved_reason": "filed https://github.com/skyf0xx/hedgehog/issues/560"
+}
