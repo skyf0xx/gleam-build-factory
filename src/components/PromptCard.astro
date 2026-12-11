@@ -1,11 +1,11 @@
 ---
 // A prompt shown as plain text, with a button that copies it exactly.
 // The text is in the HTML, so it reads (and can be selected) without JavaScript.
+// `label` is the prompt's accessible name; it isn't shown.
 const { id, text, label = "Prompt" } = Astro.props;
 ---
 <div class="prompt">
   <div class="prompt-bar">
-    <span class="prompt-label" id={`${id}-prompt-label`}>{label}</span>
     <span class="copy-status" id={`${id}-copy-status`} aria-live="polite"></span>
     <button type="button" class="copy" data-copy-for={`${id}-prompt`} aria-describedby={`${id}-copy-status`}>
       <span class="idle">
@@ -17,7 +17,7 @@ const { id, text, label = "Prompt" } = Astro.props;
       <span class="copy-text">Copy prompt</span>
     </button>
   </div>
-  <pre id={`${id}-prompt`} aria-labelledby={`${id}-prompt-label`}>{text}</pre>
+  <pre id={`${id}-prompt`} aria-label={label}>{text}</pre>
 </div>
 
 <script>

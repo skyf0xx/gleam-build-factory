@@ -103,11 +103,8 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
 .stage-dark .prompt { background: var(--ink); border: 1px solid #ffffff4d; }
 .stage-light .prompt { background: var(--paper); border: 2px solid var(--ink); }
 .prompt pre { margin: 0; font: 400 13px/20px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.prompt-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.prompt-label { margin-right: auto; font: 600 12px/16px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; }
-.stage-dark .prompt-label { color: #a1a1aa; }
-.stage-light .prompt-label { color: var(--muted); }
-.copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 24px; border: 0; border-radius: var(--radius); font: 700 14px/20px var(--mono); letter-spacing: 0.01em; }
+.prompt-bar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; }
+.stage-dark .stage-light .copy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 12px 24px; border: 0; border-radius: var(--radius); font: 700 14px/20px var(--mono); letter-spacing: 0.01em; }
 .copy svg { width: 18px; height: 18px; }
 .copy .done { display: none; }
 .copy[data-state="copied"] .idle { display: none; }
@@ -115,7 +112,7 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
 .stage-dark .copy { background: var(--paper); color: var(--ink); }
 .stage-light .copy { background: var(--red); color: var(--paper); }
 @media (prefers-reduced-motion: no-preference) { .copy { transition: opacity 120ms ease-out; } .copy:hover { opacity: 0.9; } }
-.copy-status { font: 600 12px/16px var(--mono); }
+.copy-status { margin-right: auto; font: 600 12px/16px var(--mono); }
 .stage-dark .copy-status { color: #a1a1aa; }
 .stage-light .copy-status { color: var(--muted); }
 
