@@ -1,0 +1,10 @@
+{
+  "task": "SHELL",
+  "notes": [
+    {
+      "kind": "decision",
+      "note": "Each index feature's Index.astro is <section data-feature=\"<name>\" id=\"<name>\" class=\"stage stage-dark|stage-light\"> with a .wrap inside, a .stage-head (badge + h2), and <PromptCard id text label> from src/components/PromptCard.astro, which renders the prompt as <pre> text with the copy button and script. devices uses stage-dark with <CircuitArt class=\"stage-art\" />, apps uses stage-light. The hero's arrows scroll to #devices and #apps. No links in sections.",
+      "logged_at": "2026-12-11T08:49:34.146Z"
+    }
+  ]
+}
