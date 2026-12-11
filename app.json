@@ -1,0 +1,17 @@
+{
+  "name": "Gleam Factory",
+  "description": "Copyable Hedgehog prompts for building on the permaweb.",
+  "shape": "frontend",
+  "features": {
+    "devices": {
+      "kind": "page",
+      "title": "Devices",
+      "index": true
+    },
+    "apps": {
+      "kind": "page",
+      "title": "Apps",
+      "index": true
+    }
+  }
+}

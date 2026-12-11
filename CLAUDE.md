@@ -1,26 +1,7 @@
-<!-- hedgehog:bootstrap-only start -->
-<!--
-  Hedgehog project CLAUDE.md template.
 
-  This file is copied into a consuming project's repo root at install
-  time, with the core-section marker below filled in from this
-  project's chosen core's own CLAUDE.core.<name>.md (src/templates/).
-  Placeholders wrapped in {{ }} are filled in once, at planning intake,
-  by the `planner` agent (or by hand). Everything outside the
-  placeholders is a constant of the Hedgehog discipline and should be
-  left as-is.
+# Gleam Factory
 
-  Delete this comment block after the placeholders are filled in.
--->
-<!-- hedgehog:bootstrap-only end -->
-
-# {{PROJECT_NAME}}
-
-{{PROJECT_SUMMARY — 2–4 sentences the `planner` writes at planning
-intake: what this project is, who it's for, and what it does. State
-current intent, not history. Keep it tight — the full product narrative
-lives in this core's own planning-intake output and the build graph, not
-here.}}
+Gleam Factory is a one-page site on Arweave that gives permaweb developers two copyable prompts for their AI coding agent: one sets up Hedgehog to build a HyperBEAM device, the other to build a permaweb app. The page has a header that reads only "Gleam Factory", a hero ("What will you build today?") whose two arrow buttons scroll to the Devices and Apps sections, and one section per prompt with a copy button. The only links are those in-page anchors. The visual style follows the Stitch export at ~/Downloads/stitch_gleam_factory_landing_page (prism palette, Plus Jakarta Sans and JetBrains Mono, hexagonal prism icon), which is reference only.
 
 This project is built with **Hedgehog**: a one-step-at-a-time build
 discipline. The rules below aren't project preferences — they're how the
