@@ -8,7 +8,7 @@ import CircuitArt from "../components/CircuitArt.astro";
 import BlocksArt from "../components/BlocksArt.astro";
 import app from "../../app.json";
 
-const found = import.meta.glob("../features/*/Index.astro", { eager: true });
+const found = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>("../features/*/Index.astro", { eager: true });
 const sections = Object.entries(app.features)
   .filter(([, f]) => f.index)
   .map(([name]) => found[`../features/${name}/Index.astro`]?.default)
