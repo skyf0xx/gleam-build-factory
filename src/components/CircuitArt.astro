@@ -1,0 +1,61 @@
+---
+// Devices art: a dark chip with circuit traces running out to the edges.
+// Drawn at build time from a fixed seed, so every build is identical.
+const { class: className = "" } = Astro.props;
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const W = 600, H = 400;
+const chip = { x: 230, y: 130, w: 140, h: 140 };
+const traces = [];
+const pins = 7;
+for (let i = 0; i < pins; i++) {
+  const t = (i + 1) / (pins + 1);
+  const bend = 20 + rand() * 60;
+  // top
+  let x = chip.x + chip.w * t, y = chip.y;
+  traces.push(`M${x} ${y} V${y - bend} H${x + (rand() - 0.5) * 160} V0`);
+  // bottom
+  x = chip.x + chip.w * t; y = chip.y + chip.h;
+  traces.push(`M${x} ${y} V${y + bend} H${x + (rand() - 0.5) * 160} V${H}`);
+  // left
+  x = chip.x; y = chip.y + chip.h * t;
+  traces.push(`M${x} ${y} H${x - bend} V${y + (rand() - 0.5) * 120} H0`);
+  // right
+  x = chip.x + chip.w; y = chip.y + chip.h * t;
+  traces.push(`M${x} ${y} H${x + bend} V${y + (rand() - 0.5) * 120} H${W}`);
+}
+const vias = traces.map((d) => {
+  const n = d.match(/-?[\d.]+/g).map(Number);
+  return { x: n[0], y: n[1] };
+});
+---
+<svg class={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="circuit-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity="0.05" />
+    </pattern>
+    <radialGradient id="circuit-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0284c7" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width={W} height={H} fill="#0a0a0a" />
+  <rect width={W} height={H} fill="url(#circuit-grid)" />
+  <circle cx="300" cy="200" r="220" fill="url(#circuit-glow)" />
+  <g fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" stroke-linejoin="round">
+    {traces.map((d) => <path d={d} />)}
+  </g>
+  <g fill="#e0f2fe">
+    {vias.map((v) => <circle cx={v.x} cy={v.y} r="2.5" />)}
+  </g>
+  <rect x={chip.x - 6} y={chip.y - 6} width={chip.w + 12} height={chip.h + 12} rx="10" fill="#18181b" stroke="#ffffff" stroke-opacity="0.25" />
+  <rect x={chip.x + 18} y={chip.y + 18} width={chip.w - 36} height={chip.h - 36} rx="6" fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.6" />
+  <g transform={`translate(${chip.x + chip.w / 2 - 26} ${chip.y + chip.h / 2 - 26}) scale(4)`}>
+    <polygon points="6.5,0.5 12,3.5 12,9.5 6.5,12.5 1,9.5 1,3.5" fill="#0a0a0a" />
+    <polygon points="6.5,2 10.5,4.25 6.5,6.5" fill="#E11D48" />
+    <polygon points="10.5,4.25 10.5,8.75 6.5,6.5" fill="#0284C7" />
+    <polygon points="10.5,8.75 6.5,11 6.5,6.5" fill="#16A34A" />
+    <polygon points="6.5,11 2.5,8.75 6.5,6.5" fill="#FACC15" />
+    <polygon points="2.5,8.75 2.5,4.25 6.5,6.5" fill="#7C3AED" />
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+---
+// Apps art: a small isometric town of prism-coloured blocks on a sky ground.
+// Drawn at build time from a fixed seed, so every build is identical.
+const { class: className = "" } = Astro.props;
+let seed = 11;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const W = 600, H = 400, S = 26; // S: half the width of one tile
+const colours = [
+  ["#E11D48", "#be123c", "#fb7185"],
+  ["#7C3AED", "#6d28d9", "#a78bfa"],
+  ["#0284C7", "#0369a1", "#38bdf8"],
+  ["#FACC15", "#ca8a04", "#fde047"],
+  ["#16A34A", "#15803d", "#4ade80"],
+];
+const iso = (gx, gy) => ({ x: W / 2 + (gx - gy) * S, y: 70 + (gx + gy) * S * 0.5 });
+const blocks = [];
+const N = 9;
+for (let gy = 0; gy < N; gy++) {
+  for (let gx = 0; gx < N; gx++) {
+    const edge = Math.min(gx, gy, N - 1 - gx, N - 1 - gy);
+    if (rand() < 0.42 - edge * 0.04) continue;
+    const h = Math.round(1 + rand() * (edge + 1.5)) * 14;
+    const [top, left, right] = colours[Math.floor(rand() * colours.length)];
+    const { x, y } = iso(gx, gy);
+    blocks.push({
+      depth: gx + gy,
+      top: `M${x} ${y - h} L${x + S} ${y + S / 2 - h} L${x} ${y + S - h} L${x - S} ${y + S / 2 - h} Z`,
+      left: `M${x - S} ${y + S / 2 - h} L${x} ${y + S - h} L${x} ${y + S} L${x - S} ${y + S / 2} Z`,
+      right: `M${x + S} ${y + S / 2 - h} L${x} ${y + S - h} L${x} ${y + S} L${x + S} ${y + S / 2} Z`,
+      top_c: right, left_c: left, right_c: top,
+    });
+  }
+}
+blocks.sort((a, b) => a.depth - b.depth);
+const ground = (() => {
+  const a = iso(0, 0), b = iso(N, 0), c = iso(N, N), d = iso(0, N);
+  return `M${a.x} ${a.y} L${b.x} ${b.y} L${c.x} ${c.y} L${d.x} ${d.y} Z`;
+})();
+---
+<svg class={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect width={W} height={H} fill="#e0f2fe" />
+  <path d={ground} fill="#bae6fd" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="round" />
+  <g stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round">
+    {blocks.map((b) => (
+      <g>
+        <path d={b.left} fill={b.left_c} />
+        <path d={b.right} fill={b.right_c} />
+        <path d={b.top} fill={b.top_c} />
+      </g>
+    ))}
+  </g>
+</svg>

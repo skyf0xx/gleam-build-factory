@@ -1,0 +1,66 @@
+---
+// The landing page. Real content belongs in the HTML (crawlers, link previews
+// and agents read it); interactive parts are islands with a build-time snapshot.
+// Features added with --on-index render here as sections, in app.json order,
+// from src/features/<name>/Index.astro.
+import Base from "../layouts/Base.astro";
+import CircuitArt from "../components/CircuitArt.astro";
+import BlocksArt from "../components/BlocksArt.astro";
+import app from "../../app.json";
+
+const found = import.meta.glob("../features/*/Index.astro", { eager: true });
+const sections = Object.entries(app.features)
+  .filter(([, f]) => f.index)
+  .map(([name]) => found[`../features/${name}/Index.astro`]?.default)
+  .filter(Boolean);
+
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v16M5 13l7 7 7-7"/></svg>';
+---
+<Base title="Gleam Factory" description="Two prompts that set your AI coding agent up with Hedgehog to build a HyperBEAM device or a permaweb app.">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-title">
+      <div class="card">
+        <h1 id="hero-title">What will you build today?</h1>
+        <div class="prism" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <a class="world world-devices" href="#devices" data-scroll-to="devices">
+      <CircuitArt class="art" />
+      <span class="tag">Devices <span class="arrow" set:html={arrow} /></span>
+    </a>
+
+    <a class="world world-apps" href="#apps" data-scroll-to="apps">
+      <BlocksArt class="art" />
+      <span class="tag">Apps <span class="arrow" set:html={arrow} /></span>
+    </a>
+
+    <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <line x1="56" y1="0" x2="44" y2="100" stroke="#0A0A0A" stroke-width="2" vector-effect="non-scaling-stroke" />
+    </svg>
+  </section>
+
+  {sections.map((Section) => <Section />)}
+  <nav class="sections" aria-label="Sections">
+    <ul class="links">
+      <!-- feature links: one per feature page -->
+    </ul>
+  </nav>
+</Base>
+
+<script>
+  // Base.astro adds a <base> element, which makes "#id" resolve against the
+  // manifest root rather than this page. Scroll in place instead.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-scroll-to]")) {
+    link.addEventListener("click", (event) => {
+      const target = document.getElementById(link.dataset.scrollTo ?? "");
+      if (!target) return;
+      event.preventDefault();
+      const smooth = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+      target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      history.replaceState(null, "", `${location.pathname}${location.search}#${target.id}`);
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    });
+  }
+</script>

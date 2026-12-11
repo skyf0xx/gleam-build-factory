@@ -1,0 +1,45 @@
+---
+// A prompt shown as plain text, with a button that copies it exactly.
+// The text is in the HTML, so it reads (and can be selected) without JavaScript.
+const { id, text, label = "Prompt" } = Astro.props;
+---
+<div class="prompt">
+  <div class="prompt-bar">
+    <span class="prompt-label" id={`${id}-prompt-label`}>{label}</span>
+    <button type="button" class="copy" data-copy-for={`${id}-prompt`} aria-describedby={`${id}-copy-status`}>
+      <span class="idle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
+      </span>
+      <span class="done">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6.5" /></svg>
+      </span>
+      <span class="copy-text">Copy prompt</span>
+    </button>
+  </div>
+  <pre id={`${id}-prompt`} aria-labelledby={`${id}-prompt-label`}>{text}</pre>
+  <p class="copy-status" id={`${id}-copy-status`} aria-live="polite"></p>
+</div>
+
+<script>
+  import { copyText } from "../lib/copy.js";
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy-for]")) {
+    const target = document.getElementById(button.dataset.copyFor ?? "");
+    const status = document.getElementById(button.getAttribute("aria-describedby") ?? "");
+    const label = button.querySelector(".copy-text");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    button.addEventListener("click", async () => {
+      if (!target) return;
+      const ok = await copyText(target.textContent ?? "", target);
+      clearTimeout(timer);
+      button.dataset.state = ok ? "copied" : "failed";
+      if (label) label.textContent = ok ? "Copied" : "Copy prompt";
+      if (status) status.textContent = ok ? "Copied to your clipboard." : "Couldn't copy. The prompt is selected: press Ctrl+C or ⌘C.";
+      timer = setTimeout(() => {
+        delete button.dataset.state;
+        if (label) label.textContent = "Copy prompt";
+        if (status && ok) status.textContent = "";
+      }, 1800);
+    });
+  }
+</script>
