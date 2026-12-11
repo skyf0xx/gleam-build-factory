@@ -1,6 +1,6 @@
 ---
 // Devices art: circuit traces running out to the edges, around a plain dark chip
-// (chip={false} leaves only the traces, without the chip or its pins).
+// (chip={false} drops the chip and its pins; the traces run on through faintly instead).
 // Drawn at build time from a fixed seed, so every build is identical.
 const { class: className = "", chip: showChip = true } = Astro.props;
 let seed = 7;
@@ -25,6 +25,7 @@ for (let i = 0; i < pins; i++) {
   x = chip.x + chip.w; y = chip.y + chip.h * t;
   traces.push(`M${x} ${y} H${x + bend} V${y + (rand() - 0.5) * 120} H${W}`);
 }
+const pinsAt = Array.from({ length: pins }, (_, i) => (i + 1) / (pins + 1));
 const vias = traces.map((d) => {
   const n = d.match(/-?[\d.]+/g).map(Number);
   return { x: n[0], y: n[1] };
@@ -46,6 +47,12 @@ const vias = traces.map((d) => {
   <g fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" stroke-linejoin="round">
     {traces.map((d) => <path d={d} />)}
   </g>
+  {!showChip && (
+    <g fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1">
+      {pinsAt.map((t) => <path d={`M${chip.x + chip.w * t} ${chip.y}V${chip.y + chip.h}`} />)}
+      {pinsAt.map((t) => <path d={`M${chip.x} ${chip.y + chip.h * t}H${chip.x + chip.w}`} />)}
+    </g>
+  )}
   {showChip && (
     <g fill="#e0f2fe">
       {vias.map((v) => <circle cx={v.x} cy={v.y} r="2.5" />)}
