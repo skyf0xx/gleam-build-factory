@@ -2,10 +2,12 @@
 // Apps: the prompt that sets up Hedgehog to build a permaweb app.
 // A section of the landing page (src/pages/index.astro renders it), with no page of its own.
 import PromptCard from "../../components/PromptCard.astro";
+import BlocksArt from "../../components/BlocksArt.astro";
 import prompt from "./prompt.txt?raw";
 ---
 <section data-feature="apps" id="apps" class="stage stage-light" aria-labelledby="apps-title">
   <div class="prism band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <BlocksArt class="stage-art" />
   <div class="wrap">
     <div class="stage-head">
       <span class="badge" aria-hidden="true">
@@ -19,5 +21,6 @@ import prompt from "./prompt.txt?raw";
 </section>
 
 <style>
-  .band { height: 8px; }
+  .band { height: 8px; position: relative; z-index: 2; }
+  @media (max-width: 767px) { section :global(.stage-art) { display: none; } }
 </style>
