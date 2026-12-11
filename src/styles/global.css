@@ -145,7 +145,8 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 .stage-dark .copy-status { color: #a1a1aa; }
 .stage-light .copy-status { color: var(--muted); }
 
-/* Phones: sections size to their content, the art steps back, and Copy spans the card. */
+/* Phones: sections size to their content, the art steps back, Copy spans the card,
+   the hero title sits on the page, each tag stays one slim row, and the seam slants. */
 @media (max-width: 767px) {
   .stage { min-height: 0; }
   .stage .wrap { padding-top: 56px; padding-bottom: 64px; }
@@ -153,8 +154,13 @@ header.site .brand { font-weight: 800; color: var(--ink); }
   .prompt-top { flex-direction: column; align-items: stretch; }
   .prompt-lead { flex: none; }
   .copy { width: 100%; margin-left: 0; }
-  .world .tag { flex-direction: column; align-items: flex-start; padding: 16px 20px; gap: 12px; }
+  .hero-title { padding: 20px var(--gutter) 18px; }
+  .hero-title .card { border: 0; padding: 0; }
+  .world .tag { flex-wrap: wrap; padding: 12px 12px 12px 20px; gap: 8px 12px; font-size: 24px; }
   .world .cta { padding: 10px 14px; font-size: 13px; }
+  .hero { --seam-drop: 28px; }
+  .world-devices { padding-bottom: calc(12px + var(--seam-drop)); }
+  .world-apps { z-index: 1; margin-top: calc(-1 * var(--seam-drop)); padding-top: calc(var(--gutter) + var(--seam-drop)); border-top: 0; clip-path: polygon(0 var(--seam-drop), 100% 0, 100% 100%, 0 100%); }
 }
 
 /* Motion: only when the visitor hasn't asked for less. The art drifts slowly;

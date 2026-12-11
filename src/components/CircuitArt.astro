@@ -1,71 +1,204 @@
 ---
-// Devices art: circuit traces running out to the edges, around a plain dark chip
-// (chip={false} drops the chip and its pins; the traces run on through faintly instead).
+// Devices art: an isometric board of devices on pads around a prism chip, wired by traces.
+// With `board` it is lit (the hero's version); without, it is a quiet blueprint of the same
+// board in thin outlines, where only the chip's prism top keeps its colour.
 // Drawn at build time from a fixed seed, so every build is identical.
-const { class: className = "", chip: showChip = true } = Astro.props;
-let seed = 7;
+const { class: className = "", board = false } = Astro.props;
+let seed = 327648435;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const W = 600, H = 400;
-const chip = { x: 230, y: 130, w: 140, h: 140 };
-const traces = [];
-const pins = 7;
-for (let i = 0; i < pins; i++) {
-  const t = (i + 1) / (pins + 1);
-  const bend = 20 + rand() * 60;
-  // top
-  let x = chip.x + chip.w * t, y = chip.y;
-  traces.push(`M${x} ${y} V${y - bend} H${x + (rand() - 0.5) * 160} V0`);
-  // bottom
-  x = chip.x + chip.w * t; y = chip.y + chip.h;
-  traces.push(`M${x} ${y} V${y + bend} H${x + (rand() - 0.5) * 160} V${H}`);
-  // left
-  x = chip.x; y = chip.y + chip.h * t;
-  traces.push(`M${x} ${y} H${x - bend} V${y + (rand() - 0.5) * 120} H0`);
-  // right
-  x = chip.x + chip.w; y = chip.y + chip.h * t;
-  traces.push(`M${x} ${y} H${x + bend} V${y + (rand() - 0.5) * 120} H${W}`);
-}
-const pinsAt = Array.from({ length: pins }, (_, i) => (i + 1) / (pins + 1));
-const vias = traces.map((d) => {
-  const n = d.match(/-?[\d.]+/g).map(Number);
-  return { x: n[0], y: n[1] };
+
+// Isometric board. Grid units (X, Y) on the ground, Z in pixels up.
+const S = 24, CX = 260, CY = 80, Z0 = 4;
+const P = (X, Y, Z = 0) => [CX + (X - Y) * S, CY + ((X + Y) * S) / 2 - Z];
+const f = (n) => +n.toFixed(1);
+const pt = ([x, y]) => `${f(x)} ${f(y)}`;
+const poly = (...ps) => `M${ps.map(pt).join(" L")} Z`;
+const box = (X, Y, w, d, h, z = 0) => ({
+  left: poly(P(X, Y + d, z), P(X + w, Y + d, z), P(X + w, Y + d, z + h), P(X, Y + d, z + h)),
+  right: poly(P(X + w, Y + d, z), P(X + w, Y, z), P(X + w, Y, z + h), P(X + w, Y + d, z + h)),
+  top: poly(P(X, Y, z + h), P(X + w, Y, z + h), P(X + w, Y + d, z + h), P(X, Y + d, z + h)),
 });
+// Drawing in a face's own plane: u runs along the face, v runs down.
+const onLeft = (X, Y, Z) => { const [x, y] = P(X, Y, Z); return `matrix(1 0.5 0 1 ${f(x)} ${f(y)})`; };
+const onRight = (X, Y, Z) => { const [x, y] = P(X, Y, Z); return `matrix(1 -0.5 0 1 ${f(x)} ${f(y)})`; };
+const onTop = (X, Y, Z) => { const [x, y] = P(X, Y, Z); return `matrix(1 0.5 -1 0.5 ${f(x)} ${f(y)})`; };
+
+const LINE = "#1e1b4b";
+const BODY = { top: "#eef2ff", left: "#cfd4f2", right: "#a3abd8" };
+const PAD = { top: "#131a2c", left: "#0a0f1d", right: "#0d1324" };
+const prism = ["#38bdf8", "#a78bfa", "#4ade80", "#fde047", "#fb7185"];
+const faces = (b, c = BODY) => `<path d="${b.left}" fill="${c.left}"/><path d="${b.right}" fill="${c.right}"/><path d="${b.top}" fill="${c.top}"/>`;
+const pad = (X, Y, w, d) => `<g stroke="#2b3654" stroke-width="1">${faces(box(X - 0.35, Y - 0.35, w + 0.7, d + 0.7, Z0), PAD)}</g>`;
+const body = (inner) => `<g stroke="${LINE}" stroke-width="1.5" stroke-linejoin="round">${inner}</g>`;
+
+const devices = [];
+const add = (X, Y, w, d, svg) => devices.push({ depth: X + w / 2 + Y + d / 2, svg: pad(X, Y, w, d) + svg });
+
+// Server rack
+{
+  const X = 0.6, Y = 1.7, w = 1.6, d = 1.6, h = 64;
+  const slots = (len) => [0, 1, 2, 3].map((i) => `<rect x="4" y="${6 + i * 14}" width="${f(len - 8)}" height="10" rx="1.5" fill="#1e2240"/><circle cx="9" cy="${11 + i * 14}" r="1.6" fill="${prism[(i + 2) % 5]}" stroke="none"/>`).join("");
+  add(X, Y, w, d, body(faces(box(X, Y, w, d, h, Z0))
+    + `<g transform="${onLeft(X, Y + d, Z0 + h)}" stroke-width="1">${slots(w * S)}</g>`
+    + `<g transform="${onRight(X + w, Y + d, Z0 + h)}" stroke-width="1">${slots(d * S)}</g>`));
+}
+// Wi-Fi sensor
+{
+  const X = 6.3, Y = 0.3, w = 1.5, d = 1.5, h = 24;
+  const c = (w * S) / 2;
+  const arc = (r) => {
+    const a = (deg) => [c + r * Math.cos((deg * Math.PI) / 180), c + 4 + r * Math.sin((deg * Math.PI) / 180)];
+    return `M${pt(a(-135))} A${r} ${r} 0 0 1 ${pt(a(-45))}`;
+  };
+  add(X, Y, w, d, body(faces(box(X, Y, w, d, h, Z0))
+    + `<g transform="${onTop(X, Y, Z0 + h)}"><circle cx="${f(c)}" cy="${f(c)}" r="12" fill="#38bdf8"/><g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="${arc(3)}"/><path d="${arc(6.5)}"/><path d="${arc(10)}"/></g></g>`));
+}
+// Terminal
+{
+  const X = 8.3, Y = 3.6, w = 2, d = 1.4, h = 34;
+  add(X, Y, w, d, body(faces(box(X, Y, w, d, h, Z0))
+    + `<g transform="${onLeft(X, Y + d, Z0 + h)}"><rect x="5" y="5" width="${w * S - 10}" height="${h - 10}" rx="3" fill="#0f172a"/><text x="10" y="${h - 13}" fill="#38bdf8" stroke="none" font-family="ui-monospace, monospace" font-size="13" font-weight="700">&gt;_</text></g>`
+    + `<g transform="${onRight(X + w, Y + d, Z0 + h)}" stroke-width="1.5" stroke-linecap="round">${[0, 1, 2].map((i) => `<path d="M${8 + i * 6} 10 V${h - 10}"/>`).join("")}</g>`));
+}
+// Database
+{
+  const X = 1.1, Y = 6.8, r = 0.8, h = 46;
+  const [x, y] = P(X, Y, Z0);
+  const rx = r * S * 1.25, ry = rx / 2;
+  const band = (z) => `<path d="M${f(x - rx)} ${f(y - z)} A${f(rx)} ${f(ry)} 0 0 0 ${f(x + rx)} ${f(y - z)}" fill="none" stroke="#38bdf8" stroke-width="4"/>`;
+  add(X - r, Y - r, 2 * r, 2 * r, body(
+    `<path d="M${f(x - rx)} ${f(y - h)} V${f(y)} A${f(rx)} ${f(ry)} 0 0 0 ${f(x + rx)} ${f(y)} V${f(y - h)} Z" fill="${BODY.left}"/>`
+    + band(h * 0.36) + band(h * 0.68)
+    + `<ellipse cx="${f(x)}" cy="${f(y - h)}" rx="${f(rx)}" ry="${f(ry)}" fill="${BODY.top}"/>`));
+}
+// Router
+{
+  const X = 3.6, Y = 8.6, w = 2, d = 1.2, h = 16;
+  const antenna = (ax) => faces(box(ax, Y + 0.2, 0.22, 0.22, 30, Z0 + h));
+  add(X, Y, w, d, body(faces(box(X, Y, w, d, h, Z0)) + antenna(X + 0.3) + antenna(X + 1.4)
+    + `<g transform="${onLeft(X, Y + d, Z0 + h)}" stroke="none">${["#4ade80", "#4ade80", "#fde047"].map((c, i) => `<circle cx="${w * S - 10 - i * 7}" cy="${h / 2}" r="2" fill="${c}"/>`).join("")}</g>`));
+}
+// Prism cube
+{
+  const X = 6.2, Y = 8.4, w = 1.3, d = 1.3, h = 32;
+  const cx = (w * S) / 2, cy = h / 2, R = 9;
+  const corner = (k) => [cx + R * Math.cos(((k * 60 - 90) * Math.PI) / 180), cy + R * Math.sin(((k * 60 - 90) * Math.PI) / 180)];
+  const hex = [...prism, "#E11D48"].map((c, i) => `<path d="M${f(cx)} ${f(cy)} L${pt(corner(i))} L${pt(corner(i + 1))} Z" fill="${c}"/>`).join("");
+  add(X, Y, w, d, body(faces(box(X, Y, w, d, h, Z0))
+    + `<g transform="${onLeft(X, Y + d, Z0 + h)}" stroke-width="0.75">${hex}</g>`
+    + `<g transform="${onRight(X + w, Y + d, Z0 + h)}" stroke-width="1"><rect x="${f((d * S) / 2 - 2)}" y="9" width="4" height="12" rx="2" fill="${LINE}"/></g>`));
+}
+// Button module
+{
+  const X = 8.8, Y = 6.6, w = 1.4, d = 1.4, h = 12;
+  const [x, y] = P(X + w / 2, Y + d / 2, Z0 + h);
+  const glow = box(X - 0.2, Y - 0.2, w + 0.4, d + 0.4, 2);
+  add(X, Y, w, d, `<path class="glow" d="${glow.left}" fill="#fde047" opacity="0.7" filter="url(#board-glow)"/><path class="glow" d="${glow.right}" fill="#fde047" opacity="0.5" filter="url(#board-glow)"/>`
+    + body(faces(box(X, Y, w, d, h, Z0))
+    + `<path d="M${f(x - 14)} ${f(y)} V${f(y - 6)} A14 7 0 0 1 ${f(x + 14)} ${f(y - 6)} V${f(y)} A14 7 0 0 1 ${f(x - 14)} ${f(y)} Z" fill="#cbd5e1"/>`
+    + `<ellipse cx="${f(x)}" cy="${f(y - 6)}" rx="14" ry="7" fill="#f8fafc"/>`
+    + `<ellipse cx="${f(x)}" cy="${f(y - 6)}" rx="3.5" ry="1.75" fill="#16a34a" stroke="none"/>`));
+}
+// The chip
+{
+  const X = 4, Y = 4, w = 2, d = 2, h = 12, i = 0.28;
+  const legs = [0.2, 0.4, 0.6, 0.8].flatMap((t) => [
+    [[X + w * t, Y], [X + w * t, Y - 0.32]],
+    [[X + w * t, Y + d], [X + w * t, Y + d + 0.32]],
+    [[X, Y + d * t], [X - 0.32, Y + d * t]],
+    [[X + w, Y + d * t], [X + w + 0.32, Y + d * t]],
+  ]).map(([a, b]) => `<path d="M${pt(P(a[0], a[1], Z0 + 3))} L${pt(P(b[0], b[1], Z0))}"/>`).join("");
+  add(X, Y, w, d,
+    `<g stroke="#e2e8f0" stroke-width="3" stroke-linecap="round">${legs}</g>`
+    + body(faces(box(X, Y, w, d, h, Z0), { top: "#2a2f5a", left: "#1b1f3f", right: "#252a52" })
+    + `<path d="${poly(P(X + i, Y + i, Z0 + h), P(X + w - i, Y + i, Z0 + h), P(X + w - i, Y + d - i, Z0 + h), P(X + i, Y + d - i, Z0 + h))}" class="prism-top" fill="url(#board-prism)" stroke-width="1"/>`));
+}
+devices.sort((a, b) => a.depth - b.depth);
+
+// Traces leave the chip on all four sides, turn once and run off the board.
+const wires = [];
+const nodes = [];
+[0.2, 0.4, 0.6, 0.8].forEach((t, k) => {
+  const sides = [
+    (b, s) => [[4 + 2 * t, 4], [4 + 2 * t, 4 - b], [4 + 2 * t + s, 4 - b], [4 + 2 * t + s, -9]],
+    (b, s) => [[4 + 2 * t, 6], [4 + 2 * t, 6 + b], [4 + 2 * t + s, 6 + b], [4 + 2 * t + s, 19]],
+    (b, s) => [[4, 4 + 2 * t], [4 - b, 4 + 2 * t], [4 - b, 4 + 2 * t + s], [-9, 4 + 2 * t + s]],
+    (b, s) => [[6, 4 + 2 * t], [6 + b, 4 + 2 * t], [6 + b, 4 + 2 * t + s], [19, 4 + 2 * t + s]],
+  ];
+  sides.forEach((side, j) => {
+    const pts = side(0.7 + rand() * 2.2, Math.round((rand() - 0.5) * 8) / 2);
+    const colour = prism[(k + j * 2) % prism.length];
+    wires.push({ d: `M${pts.map((p) => pt(P(...p))).join(" L")}`, colour });
+    const [, , bend, far] = pts;
+    const along = 0.15 + rand() * 0.2;
+    const mid = [bend[0] + (far[0] - bend[0]) * along, bend[1] + (far[1] - bend[1]) * along];
+    for (const p of [bend, mid]) nodes.push({ at: P(...p), colour });
+  });
+});
+const diamond = ([x, y], r) => `M${f(x)} ${f(y - r / 2)} L${f(x + r)} ${f(y)} L${f(x)} ${f(y + r / 2)} L${f(x - r)} ${f(y)} Z`;
+const [haloX, haloY] = P(5, 5, Z0);
 ---
-<svg class={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<svg class:list={[className, { blueprint: !board }]} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="circuit-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <path d="M20 0H0V20" fill="none" stroke="#ffffff" stroke-opacity="0.05" />
+    <pattern id="board-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#38bdf8" stroke-opacity="0.07" />
     </pattern>
-    <radialGradient id="circuit-glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#0284c7" stop-opacity="0.35" />
+    <radialGradient id="board-bg" cx="45%" cy="50%" r="65%">
+      <stop offset="0" stop-color="#16203a" />
+      <stop offset="1" stop-color="#05070d" />
+    </radialGradient>
+    <radialGradient id="board-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.45" />
+      <stop offset="0.5" stop-color="#0284c7" stop-opacity="0.18" />
       <stop offset="1" stop-color="#0284c7" stop-opacity="0" />
     </radialGradient>
+    <linearGradient id="board-prism" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E11D48" />
+      <stop offset="0.3" stop-color="#FACC15" />
+      <stop offset="0.55" stop-color="#4ade80" />
+      <stop offset="0.8" stop-color="#38bdf8" />
+      <stop offset="1" stop-color="#7C3AED" />
+    </linearGradient>
+    <filter id="board-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
   </defs>
-  <rect width={W} height={H} fill="#0a0a0a" />
-  <rect width={W} height={H} fill="url(#circuit-grid)" />
-  <circle cx="300" cy="200" r="220" fill="url(#circuit-glow)" />
-  <g fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" stroke-linejoin="round">
-    {traces.map((d) => <path d={d} />)}
-  </g>
-  {!showChip && (
-    <g fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1">
-      {pinsAt.map((t) => <path d={`M${chip.x + chip.w * t} ${chip.y}V${chip.y + chip.h}`} />)}
-      {pinsAt.map((t) => <path d={`M${chip.x} ${chip.y + chip.h * t}H${chip.x + chip.w}`} />)}
-    </g>
-  )}
-  {showChip && (
-    <g fill="#e0f2fe">
-      {vias.map((v) => <circle cx={v.x} cy={v.y} r="2.5" />)}
-    </g>
-  )}
-  {showChip && (
-    <g>
-      <rect x={chip.x - 6} y={chip.y - 6} width={chip.w + 12} height={chip.h + 12} rx="10" fill="#18181b" stroke="#ffffff" stroke-opacity="0.25" />
-      <rect x={chip.x + 18} y={chip.y + 18} width={chip.w - 36} height={chip.h - 36} rx="6" fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.35" />
-      <g stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1">
-        {[1, 2, 3].map((i) => <path d={`M${chip.x + 18 + ((chip.w - 36) / 4) * i} ${chip.y + 26}V${chip.y + chip.h - 26}`} />)}
-        {[1, 2, 3].map((i) => <path d={`M${chip.x + 26} ${chip.y + 18 + ((chip.h - 36) / 4) * i}H${chip.x + chip.w - 26}`} />)}
+  {board ? (
+    <>
+      <rect width={W} height={H} fill="url(#board-bg)" />
+      <rect width={W} height={H} fill="url(#board-grid)" />
+      <ellipse cx={haloX} cy={haloY} rx="190" ry="120" fill="url(#board-halo)" />
+      <g fill="none" stroke-width="5" stroke-linejoin="round" stroke-opacity="0.35" filter="url(#board-glow)">
+        {wires.map((w) => <path d={w.d} stroke={w.colour} />)}
       </g>
-    </g>
+      <g fill="none" stroke-width="1.6" stroke-linejoin="round">
+        {wires.map((w) => <path d={w.d} stroke={w.colour} />)}
+      </g>
+      <g>
+        {nodes.map((n) => <path d={diamond(n.at, 9)} fill={n.colour} opacity="0.6" filter="url(#board-glow)" />)}
+        {nodes.map((n) => <path d={diamond(n.at, 5)} fill="#f8fafc" />)}
+      </g>
+    </>
+  ) : (
+    <>
+      <rect width={W} height={H} fill="#0a0a0a" />
+      <rect width={W} height={H} fill="url(#board-grid)" />
+      <g fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round">
+        {wires.map((w) => <path d={w.d} />)}
+      </g>
+      <g fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1">
+        {nodes.map((n) => <path d={diamond(n.at, 4)} />)}
+      </g>
+    </>
   )}
+  <g class="devices">{devices.map((d) => <g set:html={d.svg} />)}</g>
 </svg>
+
+<style>
+  /* The blueprint redraws every device part as a dark fill with a thin sky outline. */
+  .blueprint .devices :global(:is(path, rect, circle, ellipse)) { fill: #0a0a0a; stroke: #38bdf8; stroke-opacity: 0.55; stroke-width: 1; }
+  .blueprint .devices :global(text) { fill: #38bdf8; fill-opacity: 0.7; stroke: none; }
+  .blueprint .devices :global(.prism-top) { fill: url(#board-prism); fill-opacity: 0.85; }
+  .blueprint .devices :global(.glow) { display: none; }
+</style>

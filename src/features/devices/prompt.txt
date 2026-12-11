@@ -1,6 +1,8 @@
 I want to build a HyperBEAM device with Hedgehog: an Erlang device that a HyperBEAM node serves at /~name@1.0, runnable on a local node or a PermawebOS image.
 
-1. Set up Hedgehog in this folder.
+Before you start: this needs an agent that can run shell commands and edit files in a folder on my machine (Claude Code, Cursor, Gemini CLI, and so on). If you can't, stop and tell me to paste this into one.
+
+1. Set up Hedgehog in this folder. Hedgehog's source is at https://github.com/skyf0xx/hedgehog.
    - If this folder already holds unrelated code, ask me whether to use a new empty folder instead, and wait for my answer.
    - If it is not a git repository, run `git init`.
    - If there is no `.hedgehog/` folder, run `npx @skyf0xx/hedgehog@latest init --hyperbeam-device`. That installs for Claude Code. If you are another agent, add your flag: `--cursor`, `--host=gemini`, `--host=opencode`, `--host=windsurf` or `--host=copilot`.
