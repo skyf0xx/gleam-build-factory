@@ -1,0 +1,12 @@
+I want to build a permaweb app with Hedgehog: a front end hosted on Arweave, a Lua process on arweave.net (AO), or both.
+
+1. Set up Hedgehog in this folder.
+   - If this folder already holds unrelated code, ask me whether to use a new empty folder instead, and wait for my answer.
+   - If it is not a git repository, run `git init`.
+   - If there is no `.hedgehog/` folder, run `npx @skyf0xx/hedgehog@latest init --permaweb-os-app`. That installs for Claude Code. If you are another agent, add your flag: `--cursor`, `--host=gemini`, `--host=opencode`, `--host=windsurf` or `--host=copilot`.
+   - If `.hedgehog/` already exists, run `npx @skyf0xx/hedgehog@latest core show`. If it shows a different core, stop and tell me. If it shows no core, run `npx @skyf0xx/hedgehog@latest core install permaweb-os-app`.
+   - Do the installer's printed next steps (install and commit). This workspace needs Node 24 or newer and pnpm. If either is missing, tell me how to install it.
+2. Ask me what I want to build: what it does, who uses it, and whether it needs a front end, a process, or both. If I'm not sure, help me choose.
+3. Start Hedgehog's planning intake with my answer: read the `planner` agent file the installer wrote (`.claude/agents/planner.md` in Claude Code) and follow it. If a newly installed agent or skill isn't found by name, read its file directly.
+
+Don't build anything until intake is done, and don't deploy anything to Arweave until I ask.
