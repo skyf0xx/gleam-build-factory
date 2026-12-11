@@ -1,0 +1,7 @@
+{
+  "task": null,
+  "note": "tools/lib/astro.mjs rewrites ./_astro/ URLs in JS chunks (lines 61-62) but not in built CSS: a url() to an asset imported from src/ (here a woff2 in src/styles/fonts) is emitted into _astro/*.css as url(./_astro/<file>), which resolves to _astro/_astro/<file> and 404s. Worked around by serving the font from public/fonts and referencing ../fonts/ from the CSS.",
+  "logged_at": "2026-12-11T09:01:43.709Z",
+  "resolved_at": null,
+  "resolved_reason": null
+}
