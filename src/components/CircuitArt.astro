@@ -48,7 +48,7 @@ const vias = traces.map((d) => {
     {traces.map((d) => <path d={d} />)}
   </g>
   {!showChip && (
-    <g fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1">
+    <g fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1">
       {pinsAt.map((t) => <path d={`M${chip.x + chip.w * t} ${chip.y}V${chip.y + chip.h}`} />)}
       {pinsAt.map((t) => <path d={`M${chip.x} ${chip.y + chip.h * t}H${chip.x + chip.w}`} />)}
     </g>
