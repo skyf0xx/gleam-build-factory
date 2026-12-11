@@ -56,6 +56,8 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
 .prism > i:nth-child(4) { background: var(--yellow); }
 .prism > i:nth-child(5) { background: var(--green); }
 
+.page-end { height: 12px; border-top: 2px solid var(--ink); }
+
 /* Hero: two worlds split by a diagonal seam. */
 .hero { position: relative; background: var(--ink); overflow: hidden; display: flex; flex-direction: column; min-height: calc(100svh - var(--header)); }
 .hero-title { display: flex; justify-content: center; padding: 16px var(--gutter); background: var(--paper); border-bottom: 2px solid var(--ink); }
