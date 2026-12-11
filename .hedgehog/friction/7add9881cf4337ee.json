@@ -2,6 +2,6 @@
   "task": null,
   "note": "permaweb-frontend references/games-and-media.md 'Fonts' says to use one @fontsource-variable/* font, but permaweb-eng forbids editing package.json and the lockfile in a layer, so the recommended route can't be followed. Copied the woff2 from the npm package into public/fonts by hand.",
   "logged_at": "2026-12-11T09:01:44.075Z",
-  "resolved_at": null,
-  "resolved_reason": null
+  "resolved_at": "2026-12-11T09:06:02.655Z",
+  "resolved_reason": "filed https://github.com/skyf0xx/hedgehog/issues/559"
 }
