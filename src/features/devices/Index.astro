@@ -14,12 +14,11 @@ import prompt from "./prompt.txt?raw";
       </span>
       <h2 id="devices-title">Devices</h2>
     </div>
-    <p class="stage-lede">An Erlang device that a HyperBEAM node serves at <code>/~name@1.0</code>, on a local node or a PermawebOS image. Paste this into your coding agent in an empty folder. It sets up Hedgehog and plans the device with you before any code is written.</p>
+    <p class="stage-lede">An Erlang device for HyperBEAM</p>
     <PromptCard id="devices" text={prompt.trimEnd()} label="Prompt · HyperBEAM device" />
   </div>
 </section>
 
 <style>
   section :global(.stage-art) { opacity: 0.55; }
-  code { font: 400 0.9em var(--mono); color: #ffffff; }
 </style>
