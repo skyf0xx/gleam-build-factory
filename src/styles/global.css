@@ -66,7 +66,7 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
 .hero-title .prism { width: min(16rem, 60%); height: 8px; border-radius: 999px; overflow: hidden; }
 .world { position: relative; flex: 1 1 0; min-height: 260px; display: flex; align-items: flex-end; padding: var(--gutter); overflow: hidden; color: inherit; text-decoration: none; }
 .world .art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.world .tag { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius); padding: 20px 28px; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.world .tag { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius); padding: 20px 28px; font-size: clamp(28px, 2.6vw, 40px); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
 .world .cta { display: inline-flex; align-items: center; flex-shrink: 0; padding: 12px 22px; border-radius: 999px; font: 700 15px/20px var(--mono); letter-spacing: 0.01em; white-space: nowrap; }
 .world-devices { background: var(--ink); }
 .world-devices .tag { background: var(--ink); color: var(--paper); border: 1px solid #ffffff4d; }
@@ -90,6 +90,9 @@ header.site .name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; 
   .world-devices .art { width: 60%; }
   .world-apps .art { left: auto; right: 0; width: 60%; }
   .seam { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .world .tag { flex-direction: column; align-items: flex-start; gap: 14px; }
 }
 
 /* Prompt stages: one full-width band per feature section. */
