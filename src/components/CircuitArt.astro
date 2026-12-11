@@ -1,7 +1,8 @@
 ---
-// Devices art: a plain dark chip with circuit traces running out to the edges.
+// Devices art: circuit traces running out to the edges, around a plain dark chip
+// (chip={false} leaves only the traces, without the chip or its pins).
 // Drawn at build time from a fixed seed, so every build is identical.
-const { class: className = "" } = Astro.props;
+const { class: className = "", chip: showChip = true } = Astro.props;
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const W = 600, H = 400;
@@ -45,13 +46,19 @@ const vias = traces.map((d) => {
   <g fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" stroke-linejoin="round">
     {traces.map((d) => <path d={d} />)}
   </g>
-  <g fill="#e0f2fe">
-    {vias.map((v) => <circle cx={v.x} cy={v.y} r="2.5" />)}
-  </g>
-  <rect x={chip.x - 6} y={chip.y - 6} width={chip.w + 12} height={chip.h + 12} rx="10" fill="#18181b" stroke="#ffffff" stroke-opacity="0.25" />
-  <rect x={chip.x + 18} y={chip.y + 18} width={chip.w - 36} height={chip.h - 36} rx="6" fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.35" />
-  <g stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1">
-    {[1, 2, 3].map((i) => <path d={`M${chip.x + 18 + ((chip.w - 36) / 4) * i} ${chip.y + 26}V${chip.y + chip.h - 26}`} />)}
-    {[1, 2, 3].map((i) => <path d={`M${chip.x + 26} ${chip.y + 18 + ((chip.h - 36) / 4) * i}H${chip.x + chip.w - 26}`} />)}
-  </g>
+  {showChip && (
+    <g fill="#e0f2fe">
+      {vias.map((v) => <circle cx={v.x} cy={v.y} r="2.5" />)}
+    </g>
+  )}
+  {showChip && (
+    <g>
+      <rect x={chip.x - 6} y={chip.y - 6} width={chip.w + 12} height={chip.h + 12} rx="10" fill="#18181b" stroke="#ffffff" stroke-opacity="0.25" />
+      <rect x={chip.x + 18} y={chip.y + 18} width={chip.w - 36} height={chip.h - 36} rx="6" fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.35" />
+      <g stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1">
+        {[1, 2, 3].map((i) => <path d={`M${chip.x + 18 + ((chip.w - 36) / 4) * i} ${chip.y + 26}V${chip.y + chip.h - 26}`} />)}
+        {[1, 2, 3].map((i) => <path d={`M${chip.x + 26} ${chip.y + 18 + ((chip.h - 36) / 4) * i}H${chip.x + chip.w - 26}`} />)}
+      </g>
+    </g>
+  )}
 </svg>
