@@ -2,6 +2,6 @@
   "task": null,
   "note": "A share image is optional and unprompted: og/og.png is only mentioned in permaweb-frontend references/games-and-media.md ('Share previews'). The shell layer, the ship layer and check ship never ask for it or warn when it's missing, so this site deployed with text-only Open Graph tags (twitter:card summary, no og:image). Adding it after launch means a redeploy at a new id, so the first shared link has no preview. Rich OG content (a 1200x630 share image, card type) should be part of the build's final step: ship should create or require it, and check ship should flag a frontend with no og/og.png.",
   "logged_at": "2026-12-11T23:42:24.122Z",
-  "resolved_at": null,
-  "resolved_reason": null
+  "resolved_at": "2026-12-11T23:46:42.804Z",
+  "resolved_reason": "filed as skyf0xx/hedgehog#561; share image added here and redeployed"
 }
