@@ -6,6 +6,7 @@ const { id, text, label = "Prompt" } = Astro.props;
 <div class="prompt">
   <div class="prompt-bar">
     <span class="prompt-label" id={`${id}-prompt-label`}>{label}</span>
+    <span class="copy-status" id={`${id}-copy-status`} aria-live="polite"></span>
     <button type="button" class="copy" data-copy-for={`${id}-prompt`} aria-describedby={`${id}-copy-status`}>
       <span class="idle">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
@@ -17,7 +18,6 @@ const { id, text, label = "Prompt" } = Astro.props;
     </button>
   </div>
   <pre id={`${id}-prompt`} aria-labelledby={`${id}-prompt-label`}>{text}</pre>
-  <p class="copy-status" id={`${id}-copy-status`} aria-live="polite"></p>
 </div>
 
 <script>
