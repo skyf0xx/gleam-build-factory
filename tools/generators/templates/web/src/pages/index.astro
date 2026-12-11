@@ -1,0 +1,14 @@
+---
+// The landing page. Real content belongs in the HTML (crawlers, link previews
+// and agents read it); interactive parts are islands with a build-time snapshot.
+import Base from "../layouts/Base.astro";
+---
+<Base title="{{NAME}}" description="{{DESCRIPTION}}">
+  <h1>{{NAME}}</h1>
+  <p>{{DESCRIPTION}}</p>
+  <nav aria-label="Sections">
+    <ul class="links">
+      <!-- feature links: one per feature page -->
+    </ul>
+  </nav>
+</Base>

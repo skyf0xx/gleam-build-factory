@@ -1,0 +1,186 @@
+// The checks behind core.yaml's verify commands: `pw check <layer> [feature]`.
+// A layer that doesn't apply to the app's shape (the process layer of a
+// front-end-only app, the ui layer of a back-end-only one) passes as n/a.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import { bundle, definitions } from "./bundle.mjs";
+import { llms } from "./llms.mjs";
+import { at, halves, hasFrontend, hasProcess, KINDS, loadApp, ROOT, SHAPES } from "./paths.mjs";
+import { target } from "./target.mjs";
+
+export class CheckError extends Error {}
+const fail = (msg) => {
+  throw new CheckError(msg);
+};
+const ok = (msg) => console.log(`  ok    ${msg}`);
+const warn = (msg) => console.log(`  warn  ${msg}`);
+const bin = (name) => path.join(ROOT, "node_modules/.bin", name);
+
+function run(cmd, args, env = {}) {
+  try {
+    execFileSync(cmd, args, { cwd: ROOT, stdio: "inherit", env: { ...process.env, ...env } });
+  } catch {
+    fail(`${path.basename(cmd)} ${args.join(" ")} failed (output above)`);
+  }
+}
+
+const vitest = (...paths) => run(bin("vitest"), ["run", ...paths]);
+export const build = (t = "local") => run(bin("astro"), ["build"], { PW_TARGET: t });
+
+function hasRealTest(file) {
+  const src = fs.readFileSync(file, "utf8");
+  return /\b(it|test)\s*\(/.test(src.replace(/\b(it|test)\.todo\s*\(/g, ""));
+}
+
+function checkDocs(file) {
+  const defs = definitions(fs.readFileSync(at(file), "utf8"), file);
+  const missing = defs.filter((d) => !d.doc || (d.kind === "write" ? !d.tags : !d.params));
+  if (missing.length)
+    fail(`undocumented in ${file} (each needs "--- <what it does>" and "--- @tags …" for a write or "--- @params …" for a read, "none" if empty; llms.txt is built from them):\n    ${missing.map((d) => `${d.kind === "write" ? "Handlers" : "Reads"}.${d.name} (line ${d.line})`).join("\n    ")}`);
+  ok(`${file}: ${defs.length} handler(s) and read(s) documented`);
+  return defs;
+}
+
+function checkBundle(app) {
+  const b = bundle({ name: app.name });
+  if (b.problems.length) fail(`process bundle:\n    ${b.problems.join("\n    ")}`);
+  ok(`bundle ${b.sha}: ${b.files.length} file(s), ${b.code.length} bytes`);
+  return b;
+}
+
+function brotli(file) {
+  return zlib.brotliCompressSync(fs.readFileSync(file), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }).byteLength;
+}
+
+// JS a page loads before any interaction: its module scripts, island
+// components and renderers, and their static imports (not import()).
+export function firstLoad(htmlFile) {
+  const dist = path.dirname(htmlFile);
+  const html = fs.readFileSync(htmlFile, "utf8");
+  const start = [...html.matchAll(/(?:src|component-url|renderer-url|href)="\.?\/?(_astro\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const seen = new Set();
+  const visit = (f) => {
+    if (seen.has(f) || !fs.existsSync(path.join(dist, f))) return;
+    seen.add(f);
+    const src = fs.readFileSync(path.join(dist, f), "utf8");
+    for (const m of src.matchAll(/(?:import|export)\s*(?:[^"'()]*?from\s*)?["'](\.\/[^"']+\.js)["']/g)) visit(path.posix.join(path.posix.dirname(f), m[1]));
+  };
+  start.forEach(visit);
+  return { files: [...seen], bytes: [...seen].reduce((n, f) => n + brotli(path.join(dist, f)), 0) };
+}
+
+function checkDist(app) {
+  const dist = at("dist");
+  const pages = fs.readdirSync(dist).filter((f) => f.endsWith(".html"));
+  for (const p of pages) {
+    const html = fs.readFileSync(path.join(dist, p), "utf8");
+    if (!/http-equiv="Content-Security-Policy"/.test(html)) fail(`dist/${p} has no CSP meta tag`);
+    if (!/<base|document\.createElement\("base"\)/.test(html)) fail(`dist/${p} lacks the sandbox/base head script (src/layouts/Base.astro)`);
+  }
+  ok(`${pages.length} page(s): CSP and the head script on each`);
+  for (const p of pages.filter((p) => p !== "404.html")) {
+    const { bytes, files } = firstLoad(path.join(dist, p));
+    const kb = (bytes / 1000).toFixed(1);
+    if (bytes > 150_000) fail(`dist/${p}: ${kb} KB of JS (brotli) on first load; the budget is about 100 KB. Load heavy parts with import() on use.`);
+    if (bytes > 100_000) warn(`dist/${p}: ${kb} KB of JS on first load (budget about 100 KB; arweave.net sends no cache headers)`);
+    else ok(`dist/${p}: ${kb} KB of JS on first load (${files.length} file(s))`);
+  }
+  const big = [];
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : big.push(path.join(d, e.name))));
+  walk(dist);
+  const paid = big.filter((f) => (/\.(m?js|css|wasm)$/.test(f) ? brotli(f) : fs.statSync(f).size) > 100_000);
+  for (const f of paid) warn(`${path.relative(ROOT, f)} is over 100 KB stored: it publishes on L1 (about 0.003 AR) instead of free`);
+  if (!fs.existsSync(path.join(dist, "llms.txt"))) fail("dist/llms.txt missing");
+  const sw = path.join(dist, "sw.js");
+  if (fs.existsSync(sw) && fs.readFileSync(sw, "utf8").includes("/* PRECACHE */")) fail("dist/sw.js precache list was not filled");
+  return pages;
+}
+
+const layers = {
+  shell() {
+    const app = loadApp();
+    if (!app.name) fail("app.json: name is required");
+    ok(`app.json: ${app.name} (${app.shape})`);
+    if (hasProcess(app)) {
+      checkBundle(app);
+      checkDocs("process/app.lua");
+      vitest("process/test/app.test.js");
+    }
+    if (hasFrontend(app)) {
+      build();
+      checkDist(app);
+    }
+  },
+
+  process(name) {
+    const app = loadApp();
+    if (!name) fail("usage: pw check process <feature>");
+    if (!halves(app, name).process) return ok(`n/a: ${name} has no process half (${app.shape} app, kind ${app.features[name].kind})`);
+    const file = `process/features/${name}.lua`;
+    const test = `process/test/${name}.test.js`;
+    if (!fs.existsSync(at(file))) fail(`${file} missing: run node tools/pw.mjs new-feature ${name} --process`);
+    if (!fs.existsSync(at(test)) || !hasRealTest(at(test))) fail(`${test} needs at least one real test`);
+    checkBundle(app);
+    checkDocs(file);
+    vitest(test);
+  },
+
+  ui(name) {
+    const app = loadApp();
+    if (!name) fail("usage: pw check ui <feature>");
+    if (!halves(app, name).ui) return ok(`n/a: ${name} has no UI half (${app.shape} app, kind ${app.features[name].kind})`);
+    const page = `src/pages/${name}.astro`;
+    if (!fs.existsSync(at(page))) fail(`${page} missing: run node tools/pw.mjs new-feature ${name} --ui`);
+    const dir = at("src/features", name);
+    const tests = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.test\.(js|jsx)$/.test(f)) : [];
+    if (app.features[name].kind !== "page") {
+      if (!tests.some((f) => hasRealTest(path.join(dir, f)))) fail(`src/features/${name}/ needs at least one real test`);
+      vitest(`src/features/${name}`);
+    }
+    build();
+    const html = fs.readFileSync(at("dist", `${name}.html`), "utf8");
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (text.length < 40) fail(`dist/${name}.html has almost no text: put real content in the HTML, not only in an island`);
+    ok(`dist/${name}.html: ${text.length} characters of readable text`);
+  },
+
+  ship() {
+    const app = loadApp();
+    if (!SHAPES.includes(app.shape)) fail("app.json shape");
+    const names = Object.keys(app.features);
+    if (!names.length) fail("app.json has no features");
+    for (const n of names) {
+      const h = halves(app, n);
+      if (!KINDS[app.features[n].kind]) fail(`${n}: unknown kind ${app.features[n].kind}`);
+      if (h.process && !fs.existsSync(at(`process/features/${n}.lua`))) fail(`${n}: process half missing`);
+      if (h.ui && !fs.existsSync(at(`src/pages/${n}.astro`))) fail(`${n}: page missing`);
+    }
+    ok(`${names.length} feature(s) present: ${names.join(", ")}`);
+    if (hasProcess(app)) {
+      checkBundle(app);
+      for (const f of ["process/app.lua", ...fs.readdirSync(at("process/features")).map((f) => `process/features/${f}`)]) checkDocs(f);
+    }
+    vitest();
+    if (hasFrontend(app)) {
+      build();
+      checkDist(app);
+      const index = fs.readFileSync(at("dist/index.html"), "utf8");
+      const unlinked = names.filter((n) => halves(app, n).ui && !new RegExp(`href="(\\./)?${n}(\\.html)?"`).test(index));
+      if (unlinked.length) fail(`index.html doesn't link to: ${unlinked.join(", ")} (add them to src/pages/index.astro)`);
+      ok("index.html links to every feature page");
+    } else {
+      fs.mkdirSync(at("dist"), { recursive: true });
+      fs.writeFileSync(at("dist/llms.txt"), llms(target("local")));
+      ok("dist/llms.txt generated (published on deploy so other front ends and agents can use the process)");
+    }
+  },
+};
+
+export function check(layer, name) {
+  if (!layers[layer]) fail(`unknown layer ${layer}: shell, process, ui or ship`);
+  console.log(`check ${layer}${name ? ` ${name}` : ""}`);
+  layers[layer](name);
+  console.log(`pass  ${layer}${name ? ` ${name}` : ""}`);
+}
