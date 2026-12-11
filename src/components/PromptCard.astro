@@ -45,11 +45,10 @@ const lead = leadLine(text);
       clearTimeout(timer);
       button.dataset.state = ok ? "copied" : "failed";
       if (label) label.textContent = ok ? "Copied" : "Copy prompt";
-      if (status) status.textContent = ok ? "Copied to your clipboard." : "Couldn't copy. The prompt is selected: press Ctrl+C or ⌘C.";
+      if (status) status.textContent = ok ? "Copied. Paste it into your coding agent in an empty folder." : "Couldn't copy. The prompt is selected: press Ctrl+C or ⌘C.";
       timer = setTimeout(() => {
         delete button.dataset.state;
         if (label) label.textContent = "Copy prompt";
-        if (status && ok) status.textContent = "";
       }, 1800);
     });
   }
