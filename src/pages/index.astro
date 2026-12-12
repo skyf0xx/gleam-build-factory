@@ -40,18 +40,18 @@ const sections = Object.entries(app.features)
   </section>
 
   {sections.map((Section) => <Section />)}
-  <div class="prism page-end" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <footer class="credit-row">
+  <footer class="credit-anchor">
     <p class="credit">
       <span class="credit-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <span>Built and published with Gleam Build Factory</span>
     </p>
   </footer>
+  <div class="prism page-end" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </Base>
 
 <style>
-  .credit-row { display: flex; justify-content: flex-end; padding: 16px var(--gutter) 20px; }
-  .credit { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; background: var(--paper); border: 1px solid #0a0a0a1f; border-radius: var(--radius-sm); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+  .credit-anchor { position: relative; z-index: 3; height: 0; }
+  .credit { position: absolute; right: var(--gutter); bottom: 16px; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; background: var(--paper); border: 1px solid #0a0a0a1f; border-radius: var(--radius-sm); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
   .credit-dots { display: inline-flex; gap: 2px; }
   .credit-dots i { width: 4px; height: 10px; border-radius: 1px; }
   .credit-dots i:nth-child(1) { background: var(--red); }
@@ -59,7 +59,6 @@ const sections = Object.entries(app.features)
   .credit-dots i:nth-child(3) { background: var(--blue); }
   .credit-dots i:nth-child(4) { background: var(--yellow); }
   .credit-dots i:nth-child(5) { background: var(--green); }
-  @media (max-width: 767px) { .credit-row { justify-content: center; } }
 </style>
 
 <script>
