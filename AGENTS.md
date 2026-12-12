@@ -85,7 +85,7 @@ situation applies.
 | `permaweb-deploy` | Use on the permaweb-os-app core for running the app locally (the devnode), the free remote check against arweave.net, and deploying with the Gleam wallet when the user asks to deploy, publish, ship it live or put it on Arweave. | `permaweb-deploy/SKILL.md` |
 | `permaweb-frontend` | Use on the permaweb-os-app core when writing or reviewing the Astro site (`src/`, `public/`, `astro.config.mjs`): pages, React islands, reads and writes against the process, the write lifecycle, hydration, size budgets, games, media and accessibility. | `permaweb-frontend/SKILL.md` |
 | `permaweb-process` | Use on the permaweb-os-app core when writing or reviewing the app's Lua process (`process/app.lua`, `process/features/*.lua`) or its simulator tests. | `permaweb-process/SKILL.md` |
-| `permaweb-update` | Use on the permaweb-os-app core when the user asks whether the permaweb has changed, "can we do X yet", "check for updates", or before planning an app that needs something listed as not possible today (process-to-process messages, timestamps, faster confirmation). | `permaweb-update/SKILL.md` |
+| `permaweb-update` | Use on the permaweb-os-app core when the user asks whether the permaweb has changed, "can we do X yet", "check for updates", or before planning an app that needs something listed as not possible today (process-to-process messages, timestamps, faster confirmation, creating a new Permaweb Name). | `permaweb-update/SKILL.md` |
 | `pr-writing` | Use whenever writing a PR title/description, a commit message body, a code review comment, or an issue — in Hedgehog's own repo or any consuming project. | `pr-writing/SKILL.md` |
 
 ## CLI reference

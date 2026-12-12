@@ -48,7 +48,9 @@ exactly what its ALLOWED SCOPE names.
   `index: true` in `app.json` has no page: it is a section,
   `src/features/<name>/Index.astro`, that the landing page renders.
 - **`ship`** (once): its generator links every feature page from the
-  index. Fix what `check ship` reports: page weight, CSP, missing text.
+  index. For a frontend or full app, make the share image `og/og.png`
+  (`permaweb-frontend`, references, "Icons and share previews"). Fix what
+  `check ship` reports: page weight, CSP, missing text, the share image.
 
 A layer whose half the app doesn't have (a `ui` layer on a backend app, a
 `process` layer for a `page` feature) is closed as a no-op by the
@@ -67,7 +69,9 @@ stop it (`astro dev stop`, then the devnode process) before reporting.
 - Build one layer per packet, inside ALLOWED SCOPE. A needed change
   elsewhere is a Correction Protocol case for the orchestrating session.
 - Never edit `tools/`, `core.yaml`, `package.json` or the lockfile. A
-  change the tools need is an `ISSUES:` line, not an edit.
+  change the tools need is an `ISSUES:` line, not an edit. A font is a
+  self-hosted file, not a dependency (`permaweb-frontend`, references,
+  "Fonts").
 - Write the tests the verify command runs. A verify that passes because
   nothing is tested certifies nothing. Never weaken a check.
 - Read INHERITED DEBT first. Declare your own with `hedgehog debt add

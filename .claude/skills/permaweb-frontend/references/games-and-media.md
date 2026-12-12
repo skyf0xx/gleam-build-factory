@@ -66,15 +66,36 @@ issue (`hedgehog-permaweb-loop`).
 - `public/favicon.svg` (generated with the app's initials); add
   `apple-touch-icon.png` (180×180) and a `manifest.webmanifest` only if
   the app should be installable. All `href`s relative.
-- Share previews: put a 1200×630 PNG at `og/og.png`. Deploy publishes it
-  first and sets `og:image` to its sandbox URL, since crawlers need an
-  absolute URL and the site's own id doesn't exist until it is published.
+- Share previews: the `ship` layer of a frontend or full app makes a
+  1200×630 PNG at `og/og.png`, and `check ship` fails without one. Match
+  the site: its colors, its name in large type, one line on what it does,
+  readable when the card is shown about 500 px wide. Keep it at 100 KB or
+  less so it publishes free (over that it goes on L1, about 0.003 AR).
+  Make it without a new dependency: a 1200×630 page screenshotted in a
+  browser, or an image tool already on the machine (`sips`, ImageMagick).
+  Deploy publishes it first and sets `og:image` to its sandbox URL, since
+  crawlers need an absolute URL and the site's own id doesn't exist until
+  it is published. An image added after launch needs a redeploy at a new
+  id, so the first shared link would have no preview.
 
 ## Fonts
 
-System font stack by default. Otherwise one `@fontsource-variable/*`
-font, latin subset, `font-display: swap`. Never Google Fonts or any font
-CDN.
+System font stack by default. Otherwise one variable font, self-hosted
+in the `shell` layer; never Google Fonts or any font CDN, and no new
+dependency (`package.json` is tool-owned).
+
+1. Take the woff2 from its Fontsource package without installing it:
+   `npm pack @fontsource-variable/<name>` in a temporary folder, then
+   unpack it and copy the latin file
+   (`files/<name>-latin-wght-normal.woff2`) and its `LICENSE` into
+   `src/styles/fonts/`.
+2. Declare it in `src/styles/global.css`:
+   `@font-face { font-family: "<Name>"; src: url("./fonts/<file>.woff2")
+   format("woff2"); font-weight: 100 900; font-display: swap; }`, then
+   put `"<Name>"` first in the font stack.
+
+The build hashes the file into `_astro/`, and `check shell` fails if a
+built stylesheet points at a path that won't resolve.
 
 ## Library picks
 
