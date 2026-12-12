@@ -3,10 +3,6 @@
 
 Gleam Build Factory is a one-page site on Arweave that gives permaweb developers two copyable prompts for their AI coding agent: one sets up Hedgehog to build a HyperBEAM device, the other to build a permaweb app. The page has a header that reads only "Gleam Build Factory", a full-screen hero ("What will you build today?") whose two "Build it" buttons scroll to the Devices and Apps sections, and one section per prompt showing its first line, a copy button and the full text behind a toggle. The only links are those in-page anchors. The visual style follows the Stitch export at ~/Downloads/stitch_gleam_factory_landing_page (prism palette, Plus Jakarta Sans, hexagonal prism mark), which is reference only.
 
-**Share link:** <https://393345891870k.arweave.net/> — it always serves the latest deploy and never changes. It's the one link to give the user.
-
-**Deploy wallet:** `-ZG-pC…SNCyh1c` (Gleam). Every deploy must be signed by this wallet, because it controls the share link. Tell the user to have it unlocked in Gleam before deploying.
-
 This project is built with **Hedgehog**: a one-step-at-a-time build
 discipline. The rules below aren't project preferences — they're how the
 build stays mechanically correct. Follow them exactly.
@@ -145,3 +141,8 @@ it describes.
 
 Clear context with `/clear` at the unit boundaries the
 `hedgehog-orchestrating` skill states.
+
+## Live
+
+- Share link: https://393345891870k.arweave.net/ (always serves the latest deploy)
+- Deploy wallet: -ZG-pC…SNCyh1c (Gleam). Every deploy must be signed by this wallet.
