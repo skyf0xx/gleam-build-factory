@@ -6,7 +6,7 @@ import { permaweb } from "./tools/lib/astro.mjs";
 // asset URLs (assetsPrefix "."). The permaweb integration does the rest.
 export default defineConfig({
   integrations: [react(), permaweb()],
-  build: { format: "file", assetsPrefix: "." },
+  build: { format: "file", assetsPrefix: ".", inlineStylesheets: "always" },
   vite: { worker: { format: "es" } },
   devToolbar: { enabled: false },
 });
