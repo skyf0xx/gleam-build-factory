@@ -1,14 +1,24 @@
 {
   "frontend": {
-    "id": "aIVE94KFDcryh5YdTWIQZAT8RevVXhBWz51n0dbwSJY",
-    "url": "https://arweave.net/aIVE94KFDcryh5YdTWIQZAT8RevVXhBWz51n0dbwSJY",
-    "sandbox": "https://nccuj54cqug4v4uhsyou2yqqmqcpyrpl2vpbavwptvt5dvxqjcla.arweave.net/",
+    "id": "sxlFdj_szZYLeHzLit4Amiw6YOVIYS90znRgWF1De_A",
+    "url": "https://arweave.net/sxlFdj_szZYLeHzLit4Amiw6YOVIYS90znRgWF1De_A",
+    "sandbox": "https://wmmuk5r75tgzmc3yptfyvxqatiwduyhfjbqs65goorqfqxkdppya.arweave.net/",
     "files": 9,
-    "stored": 174143,
+    "stored": 174151,
     "pid": null,
-    "at": "2026-12-12T00:00:19.261Z"
+    "build": "5bbc5aed5d22a04518eb421fca5dd5c3a68f7a9c23a207c472197d17dd0c1e5c",
+    "at": "2026-12-12T05:55:38.360Z"
   },
   "og": {
-    "id": "sWxVhiK0x_Xj5tbnooevrtMTjl9l9eMa4sEg6oqNBIg"
+    "id": "AkA4FCuSfO5TLkGd8A1KEXyzheanfnjSdj9uDG9d5CM"
+  },
+  "reference": {
+    "id": "bZ7VEN2QlyFpUK9JjQUVXo0Ntj-Srz_yPZglL2Avc4k",
+    "authority": "-ZG-pCD1fognRszvSfEfu3E2PM3sperNleowSNCyh1c",
+    "target": "sxlFdj_szZYLeHzLit4Amiw6YOVIYS90znRgWF1De_A",
+    "timestamp": 1797054938360,
+    "url": "https://arweave.net/bZ7VEN2QlyFpUK9JjQUVXo0Ntj-Srz_yPZglL2Avc4k",
+    "sandbox": "https://nwpnkeg5sclsc2kqv5ey2bivl2gq3nr7skxt74r5tass6ybpooeq.arweave.net/",
+    "short": "393345891870k"
   }
 }
