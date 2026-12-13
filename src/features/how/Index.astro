@@ -33,8 +33,8 @@ const steps = [
   /* Paper behind the title, ink behind the last band's slanted bottom, where Devices begins. */
   .how { --cut: clamp(36px, 7vw, 110px); background: linear-gradient(var(--paper) 50%, var(--ink) 50%); color: var(--ink); }
   .how { overflow: clip visible; }
-  /* Centred on the slant into Devices and tilted with it: ink above the edge, paper below. */
-  .seam-word { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--cut) / 2); translate: -50% 50%; rotate: 4deg; rotate: atan2(var(--cut), 100vw); margin: 0; font-size: clamp(64px, 10vw, 144px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; padding: 0 0.1em; background: linear-gradient(var(--ink) 50%, var(--paper) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* Centred on the slant into Devices and tilted with it: ink above the edge, green below. */
+  .seam-word { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--cut) / 2); translate: -50% 50%; rotate: 4deg; rotate: atan2(var(--cut), 100vw); margin: 0; font-size: clamp(64px, 10vw, 144px); line-height: 1; font-weight: 800; letter-spacing: -0.045em; padding: 0 0.1em; background: linear-gradient(var(--ink) 50%, var(--green) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .how .wrap { flex: none; padding-bottom: clamp(40px, 7vh, 72px); }
   .how h2 { font-size: clamp(40px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
   .how h2 span { background: linear-gradient(90deg, var(--red), var(--violet) 30%, var(--blue) 55%, var(--green) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
