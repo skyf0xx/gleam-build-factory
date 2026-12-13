@@ -1,7 +1,8 @@
 ---
 // Apps art: a small isometric town of prism-coloured blocks on a sky ground.
 // Drawn at build time from a fixed seed, so every build is identical.
-const { class: className = "" } = Astro.props;
+// `id` names the drawing so a later copy can pass it as `reuse` and draw only a reference to it.
+const { class: className = "", id, reuse } = Astro.props;
 let seed = 11;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const W = 600, H = 400, S = 26; // S: half the width of one tile
@@ -38,7 +39,11 @@ const ground = (() => {
 })();
 ---
 <svg class={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <rect width={W} height={H} fill="#e0f2fe" />
-  <path d={ground} fill="#bae6fd" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="round" />
-  <g stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round" set:html={blocks.map((b) => `<path d="${b.left}" fill="${b.left_c}"/><path d="${b.right}" fill="${b.right_c}"/><path d="${b.top}" fill="${b.top_c}"/>`).join("")} />
+  {reuse ? <use href={`#${reuse}`} /> : (
+    <g id={id}>
+      <rect width={W} height={H} fill="#e0f2fe" />
+      <path d={ground} fill="#bae6fd" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="round" />
+      <g stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round" set:html={blocks.map((b) => `<path d="${b.left}" fill="${b.left_c}"/><path d="${b.right}" fill="${b.right_c}"/><path d="${b.top}" fill="${b.top_c}"/>`).join("")} />
+    </g>
+  )}
 </svg>
