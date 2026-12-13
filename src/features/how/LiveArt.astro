@@ -12,12 +12,12 @@ const C = N / 2;
 const ground = box(0, 0, N, N, 10, -10);
 const gridLines = [];
 for (let i = 1; i < N; i++) {
-  gridLines.push(`M${pt(P(i, 0))} L${pt(P(i, N))}`, `M${pt(P(0, i))} L${pt(P(N, i))}`);
+  gridLines.push(`M${pt(P(i, 0))} ${pt(P(i, N))}`, `M${pt(P(0, i))} ${pt(P(N, i))}`);
 }
 
 const spots = [[1, 4], [1, 7], [4, 1], [7, 1], [7, 4], [4, 7], [2, 5.8], [6, 2.2]];
 const traces = spots.map(([x, y], i) => ({
-  d: `M${pt(P(C, C))} L${pt(P(x, C))} L${pt(P(x, y))}`,
+  d: `M${pt(P(C, C))} ${pt(P(x, C))} ${pt(P(x, y))}`,
   colour: PRISM[i % PRISM.length][2],
 }));
 const things = spots.map(([x, y], i) => {
@@ -67,21 +67,21 @@ const [cx0, cy0] = P(C, C);
     {things.map((t) => <Fragment set:html={t.svg} />)}
   </g>
 
-  <path class="beam" d={`M${f(bx - 16)} ${f(by)} L${f(bx - 9)} ${f(top)} L${f(bx + 9)} ${f(top)} L${f(bx + 16)} ${f(by)} Z`} fill="url(#how-live-beam)" />
+  <path class="beam" d={`M${f(bx - 16)} ${f(by)} ${f(bx - 9)} ${f(top)} ${f(bx + 9)} ${f(top)} ${f(bx + 16)} ${f(by)}Z`} fill="url(#how-live-beam)" />
   <g class="beacon">
     <polygon points={[0, 1, 2, 3, 4, 5].map((k) => pt(hex(k))).join(" ")} fill="#a78bfa" opacity="0.55" filter="url(#how-live-glow)" />
     <polygon points={[0, 1, 2, 3, 4, 5].map((k) => pt(hex(k))).join(" ")} fill={INK} stroke={INK} stroke-width="2" stroke-linejoin="round" />
-    {wedges.map((c, i) => <path d={`M${f(bx)} ${f(top)} L${pt(inner(i))} L${pt(inner(i + 1))} Z`} fill={c} />)}
+    {wedges.map((c, i) => <path d={`M${f(bx)} ${f(top)} ${pt(inner(i))} ${pt(inner(i + 1))}Z`} fill={c} />)}
   </g>
 </svg>
 
-<style>
-  .pulse ellipse { transform-box: fill-box; transform-origin: center; }
+<style is:global>
+  .how-art .pulse ellipse { transform-box: fill-box; transform-origin: center; }
   @media (prefers-reduced-motion: no-preference) {
-    .beacon { animation: how-float 3.2s ease-in-out infinite alternate; }
-    .beam { animation: how-glow 3.2s ease-in-out infinite alternate; }
-    .pulse ellipse { animation: how-pulse 3.2s ease-out infinite; }
-    .pulse ellipse:nth-child(2) { animation-delay: -1.6s; }
+    .how-art .beacon { animation: how-float 3.2s ease-in-out infinite alternate; }
+    .how-art .beam { animation: how-glow 3.2s ease-in-out infinite alternate; }
+    .how-art .pulse ellipse { animation: how-pulse 3.2s ease-out infinite; }
+    .how-art .pulse ellipse:nth-child(2) { animation-delay: -1.6s; }
   }
   @keyframes how-float { from { translate: 0 2px; } to { translate: 0 -5px; } }
   @keyframes how-glow { from { opacity: 0.6; } to { opacity: 1; } }

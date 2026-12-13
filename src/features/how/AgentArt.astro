@@ -13,7 +13,7 @@ const T = { X: 3, Y: 1.4, w: 3.2, d: 3.8, h: 72 };
 const belt = (from, to) => {
   const b = box(from, bY, to - from, bD, bH);
   const ticks = [];
-  for (let x = Math.ceil(from); x < to; x++) ticks.push(`M${P(x, bY, bH).map(f).join(" ")} L${P(x, bY + bD, bH).map(f).join(" ")}`);
+  for (let x = Math.ceil(from); x < to; x++) ticks.push(`M${P(x, bY, bH).map(f).join(" ")} ${P(x, bY + bD, bH).map(f).join(" ")}`);
   return { b, ticks: ticks.join(" ") };
 };
 const behind = belt(-8, T.X + 0.5);
@@ -78,10 +78,10 @@ const [hx, hy] = P(T.X + T.w / 2, T.Y + T.d / 2, 40);
   </g>
 </svg>
 
-<style>
+<style is:global>
   @media (prefers-reduced-motion: no-preference) {
-    .ride { animation: how-ride 3.2s ease-in-out infinite alternate; }
-    .blink { animation: how-blink 1.1s steps(1) infinite; }
+    .how-art .ride { animation: how-ride 3.2s ease-in-out infinite alternate; }
+    .how-art .blink { animation: how-blink 1.1s steps(1) infinite; }
   }
   @keyframes how-ride { from { translate: -6px -3px; } to { translate: 6px 3px; } }
   @keyframes how-blink { 50% { opacity: 0; } }

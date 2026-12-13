@@ -2,7 +2,7 @@
 // Z in pixels up; S is half a tile's width in pixels.
 export const f = (n) => +n.toFixed(1);
 export const pt = ([x, y]) => `${f(x)} ${f(y)}`;
-export const poly = (...ps) => `M${ps.map(pt).join(" L")} Z`;
+export const poly = (...ps) => `M${ps.map(pt).join(" ")}Z`;
 
 export function iso(S, CX, CY) {
   const P = (X, Y, Z = 0) => [CX + (X - Y) * S, CY + ((X + Y) * S) / 2 - Z];

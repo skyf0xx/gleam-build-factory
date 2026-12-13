@@ -29,7 +29,8 @@ const steps = [
 </section>
 
 <style>
-  .how { --cut: clamp(36px, 7vw, 110px); background: var(--paper); color: var(--ink); }
+  /* Paper behind the title, ink behind the last band's slanted bottom, where Devices begins. */
+  .how { --cut: clamp(36px, 7vw, 110px); background: linear-gradient(var(--paper) 50%, var(--ink) 50%); color: var(--ink); }
   .how .wrap { flex: none; padding-bottom: clamp(40px, 7vh, 72px); }
   .how h2 { font-size: clamp(40px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
   .how h2 span { background: linear-gradient(90deg, var(--red), var(--violet) 30%, var(--blue) 55%, var(--green) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -38,6 +39,7 @@ const steps = [
   .step { position: relative; background: var(--band); padding: calc(var(--cut) + clamp(24px, 5vh, 48px)) 0 clamp(48px, 9vh, 96px); clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
   .step.flip { clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%); }
   .step + .step { margin-top: calc(-1 * var(--cut)); }
+  .step:last-child { padding-bottom: calc(var(--cut) + clamp(48px, 9vh, 96px)); clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 calc(100% - var(--cut))); }
   .dark { color: var(--paper); }
 
   .step-in { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(24px, 4vw, 64px); }

@@ -57,7 +57,7 @@ const [tipX, tipY] = (() => {
   </g>
 
   <g fill="#FACC15" stroke={INK} stroke-width="1.25" stroke-linejoin="round">
-    {sparks.map(([x, y]) => <path d={`M${f(x)} ${f(y - 7)} L${f(x + 2.5)} ${f(y - 2.5)} L${f(x + 7)} ${f(y)} L${f(x + 2.5)} ${f(y + 2.5)} L${f(x)} ${f(y + 7)} L${f(x - 2.5)} ${f(y + 2.5)} L${f(x - 7)} ${f(y)} L${f(x - 2.5)} ${f(y - 2.5)} Z`} />)}
+    {sparks.map(([x, y]) => <path d={`M${f(x)} ${f(y - 7)} ${f(x + 2.5)} ${f(y - 2.5)} ${f(x + 7)} ${f(y)} ${f(x + 2.5)} ${f(y + 2.5)} ${f(x)} ${f(y + 7)} ${f(x - 2.5)} ${f(y + 2.5)} ${f(x - 7)} ${f(y)} ${f(x - 2.5)} ${f(y - 2.5)}Z`} />)}
   </g>
 
   <g transform={`translate(${f(tipX + 2)} ${f(tipY + 2)})`}>
@@ -68,9 +68,9 @@ const [tipX, tipY] = (() => {
   </g>
 </svg>
 
-<style>
+<style is:global>
   @media (prefers-reduced-motion: no-preference) {
-    .lift { animation: how-lift 3.2s ease-in-out infinite alternate; }
+    .how-art .lift { animation: how-lift 3.2s ease-in-out infinite alternate; }
   }
   @keyframes how-lift { from { translate: 0 2px; } to { translate: 0 -5px; } }
 </style>
