@@ -31,7 +31,7 @@ if (kind === "generators") {
   svg += faces(plate, SLATE);
   svg += faces(box(1.45, 1.45, 0.3, 0.3, 30, 82), SLATE);
   svg += faces(box(0.4, 0.4, 2.4, 2.4, 22, 60), PRISM[1]);
-  svg += `<g class="part">${faces(box(1, 1, 1.2, 1.2, 22, 10), PRISM[3])}</g>`;
+  svg += `<g class="stamp">${faces(box(1, 1, 1.2, 1.2, 22, 10), PRISM[3])}</g>`;
   [4.3, 5.8, 7.3].forEach((X) => { svg += faces(box(X, 1, 1.2, 1.2, 22), PRISM[3]); });
   const [gx, gy] = P(1.6, 1.6, 40);
   glow = { x: gx, y: gy, c: "#fde047" };
@@ -81,9 +81,9 @@ if (kind === "agents") {
   <g stroke={LINE} stroke-width="1.5" stroke-linejoin="round" set:html={svg} />
 </svg>
 
-<style>
+<style is:global>
   @media (prefers-reduced-motion: no-preference) {
-    svg :global(.part) { animation: inside-stamp 2.4s ease-in-out infinite; }
+    .part-art .stamp { animation: inside-stamp 2.4s ease-in-out infinite; }
   }
   @keyframes inside-stamp { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 </style>

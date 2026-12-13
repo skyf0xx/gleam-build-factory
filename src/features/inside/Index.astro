@@ -37,12 +37,12 @@ const repo = "https://github.com/skyf0xx/hedgehog";
 
 <style>
   .inside { background: var(--ink); color: var(--paper); }
-  .inside .wrap { padding-bottom: 96px; }
+  .inside .wrap { gap: clamp(40px, 7vh, 72px); padding-bottom: 96px; }
   .inside h2 { font-size: clamp(40px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
   .inside h2 span { background: linear-gradient(90deg, var(--red), var(--violet) 30%, var(--blue) 55%, var(--green) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-  .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(16px, 3vh, 32px); }
-  .part { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 36rem); align-items: center; gap: clamp(20px, 4vw, 56px); }
+  .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(32px, 5vh, 56px); }
+  .part { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 38rem); align-items: center; gap: clamp(20px, 4vw, 56px); }
   .part :global(.part-art) { display: block; width: 100%; height: auto; }
   .part h3 { margin: 0 0 10px; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
   .part p { margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; font-weight: 500; color: #d4d4d8; }
@@ -50,7 +50,7 @@ const repo = "https://github.com/skyf0xx/hedgehog";
   .part a:hover { color: var(--paper); }
 
   @media (max-width: 767px) {
-    .part { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .part :global(.part-art) { max-width: 280px; }
+    .part { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .part :global(.part-art) { max-width: 320px; justify-self: center; }
   }
 </style>
