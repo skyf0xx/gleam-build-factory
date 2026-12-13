@@ -27,7 +27,7 @@ const base = box(0, 0, w, d, h);
 const ghostAt = { X: -2, z: 40 };
 const ghost = box(ghostAt.X, 0, w, d, h, ghostAt.z);
 const shadow = box(ghostAt.X + 0.3, 0.3, w, d, 0, h);
-const sparks = [[-3, 1.5, 40], [8.6, 0.4, 22], [1, 6, 4]].map(([X, Y, Z]) => P(X, Y, Z));
+const sparks = [[-3, 1.5, 40], [7.4, -1.2, 34], [1, 6, 4]].map(([X, Y, Z]) => P(X, Y, Z));
 const [tipX, tipY] = (() => {
   const [ox, oy] = P(0, 0, h);
   const u = 148 * K, v = 88 * K;
