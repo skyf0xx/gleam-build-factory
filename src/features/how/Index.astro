@@ -7,30 +7,18 @@ import LiveArt from "./LiveArt.astro";
 ---
 <section data-feature="how" id="how" class="stage how" aria-labelledby="how-title">
   <div class="wrap">
-    <div class="how-head">
-      <p class="eyebrow">How it works</p>
-      <h2 id="how-title">Prompt in. <span>Permaweb out.</span></h2>
-    </div>
+    <h2 id="how-title">Prompt in. <span>Permaweb out.</span></h2>
     <ol class="steps">
       <li class="step" style="--accent: var(--red)">
-        <div class="text">
-          <p class="label"><span class="num">01</span> Copy</p>
-          <p class="line">Pick a prompt. Copy it.</p>
-        </div>
+        <p class="line">Pick a prompt. Copy it.</p>
         <div class="panel"><CopyArt /></div>
       </li>
       <li class="step" style="--accent: var(--violet)">
-        <div class="text">
-          <p class="label"><span class="num">02</span> Paste</p>
-          <p class="line">Hand it to your agent.</p>
-        </div>
+        <p class="line">Hand it to your agent.</p>
         <div class="panel"><AgentArt /></div>
       </li>
       <li class="step" style="--accent: var(--green)">
-        <div class="text">
-          <p class="label"><span class="num">03</span> Live</p>
-          <p class="line">It builds. You say deploy.</p>
-        </div>
+        <p class="line">It builds. You say deploy.</p>
         <div class="panel"><LiveArt /></div>
       </li>
     </ol>
@@ -40,7 +28,6 @@ import LiveArt from "./LiveArt.astro";
 <style>
   .how { background: var(--paper); color: var(--ink); }
   .how .wrap { gap: clamp(32px, 6vh, 64px); }
-  .eyebrow { margin: 0 0 14px; font: 700 13px/16px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .how h2 { font-size: clamp(40px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
   .how h2 span { background: linear-gradient(90deg, var(--red), var(--violet) 30%, var(--blue) 55%, var(--green) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
@@ -49,8 +36,6 @@ import LiveArt from "./LiveArt.astro";
   .panel { aspect-ratio: 4 / 3; width: 100%; max-width: 34rem; justify-self: end; border: 2px solid var(--ink); border-radius: var(--radius-md); overflow: hidden; background: var(--sky); box-shadow: 8px 8px 0 var(--accent); }
   .panel :global(.how-art) { display: block; width: 100%; height: 100%; }
 
-  .label { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 700 14px/16px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-  .num { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 28px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--accent); color: var(--paper); letter-spacing: 0.02em; }
   .line { margin: 0; max-width: 14ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
 
   @media (max-width: 767px) {
