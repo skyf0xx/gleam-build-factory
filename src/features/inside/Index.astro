@@ -1,0 +1,56 @@
+---
+// Inside the factory: what Hedgehog gives the agent. The last section of the landing page
+// (src/pages/index.astro renders it), with no page of its own. Its repo link is the page's
+// only link off the site.
+import PartArt from "./PartArt.astro";
+
+const repo = "https://github.com/skyf0xx/hedgehog";
+---
+<section data-feature="inside" id="inside" class="stage inside" aria-labelledby="inside-title">
+  <div class="wrap">
+    <h2 id="inside-title">What's inside the <span>factory?</span></h2>
+    <ul class="parts">
+      <li class="part">
+        <PartArt kind="skills" />
+        <div>
+          <h3>Skills</h3>
+          <p>Knowledge of Arweave, AO and HyperBEAM, for your agent to understand the technologies it is building with.</p>
+        </div>
+      </li>
+      <li class="part">
+        <PartArt kind="generators" />
+        <div>
+          <h3>Generators</h3>
+          <p>Structured code so your agent spends less time setting things up and more time building.</p>
+        </div>
+      </li>
+      <li class="part">
+        <PartArt kind="agents" />
+        <div>
+          <h3>Agents</h3>
+          <p>Specialized agents, workflows and scripts that orchestrate the build process. See our repo for <a href={repo}>details</a>.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .inside { background: var(--ink); color: var(--paper); }
+  .inside .wrap { padding-bottom: 96px; }
+  .inside h2 { font-size: clamp(40px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
+  .inside h2 span { background: linear-gradient(90deg, var(--red), var(--violet) 30%, var(--blue) 55%, var(--green) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(16px, 3vh, 32px); }
+  .part { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 36rem); align-items: center; gap: clamp(20px, 4vw, 56px); }
+  .part :global(.part-art) { display: block; width: 100%; height: auto; }
+  .part h3 { margin: 0 0 10px; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
+  .part p { margin: 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; font-weight: 500; color: #d4d4d8; }
+  .part a { color: #38bdf8; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .part a:hover { color: var(--paper); }
+
+  @media (max-width: 767px) {
+    .part { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .part :global(.part-art) { max-width: 280px; }
+  }
+</style>
