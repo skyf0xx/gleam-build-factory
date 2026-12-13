@@ -13,7 +13,7 @@ const S = 24, CX = 260, CY = 80, Z0 = 4;
 const P = (X, Y, Z = 0) => [CX + (X - Y) * S, CY + ((X + Y) * S) / 2 - Z];
 const f = (n) => +n.toFixed(1);
 const pt = ([x, y]) => `${f(x)} ${f(y)}`;
-const poly = (...ps) => `M${ps.map(pt).join(" L")} Z`;
+const poly = (...ps) => `M${ps.map(pt).join(" ")}Z`;
 const box = (X, Y, w, d, h, z = 0) => ({
   left: poly(P(X, Y + d, z), P(X + w, Y + d, z), P(X + w, Y + d, z + h), P(X, Y + d, z + h)),
   right: poly(P(X + w, Y + d, z), P(X + w, Y, z), P(X + w, Y, z + h), P(X + w, Y + d, z + h)),
@@ -84,7 +84,7 @@ const add = (X, Y, w, d, svg) => devices.push({ depth: X + w / 2 + Y + d / 2, sv
   const X = 6.2, Y = 8.4, w = 1.3, d = 1.3, h = 32;
   const cx = (w * S) / 2, cy = h / 2, R = 9;
   const corner = (k) => [cx + R * Math.cos(((k * 60 - 90) * Math.PI) / 180), cy + R * Math.sin(((k * 60 - 90) * Math.PI) / 180)];
-  const hex = [...prism, "#E11D48"].map((c, i) => `<path d="M${f(cx)} ${f(cy)} L${pt(corner(i))} L${pt(corner(i + 1))} Z" fill="${c}"/>`).join("");
+  const hex = [...prism, "#E11D48"].map((c, i) => `<path d="M${f(cx)} ${f(cy)} ${pt(corner(i))} ${pt(corner(i + 1))}Z" fill="${c}"/>`).join("");
   add(X, Y, w, d, body(faces(box(X, Y, w, d, h, Z0))
     + `<g transform="${onLeft(X, Y + d, Z0 + h)}" stroke-width="0.75">${hex}</g>`
     + `<g transform="${onRight(X + w, Y + d, Z0 + h)}" stroke-width="1"><rect x="${f((d * S) / 2 - 2)}" y="9" width="4" height="12" rx="2" fill="${LINE}"/></g>`));
@@ -108,7 +108,7 @@ const add = (X, Y, w, d, svg) => devices.push({ depth: X + w / 2 + Y + d / 2, sv
     [[X + w * t, Y + d], [X + w * t, Y + d + 0.32]],
     [[X, Y + d * t], [X - 0.32, Y + d * t]],
     [[X + w, Y + d * t], [X + w + 0.32, Y + d * t]],
-  ]).map(([a, b]) => `<path d="M${pt(P(a[0], a[1], Z0 + 3))} L${pt(P(b[0], b[1], Z0))}"/>`).join("");
+  ]).map(([a, b]) => `<path d="M${pt(P(a[0], a[1], Z0 + 3))} ${pt(P(b[0], b[1], Z0))}"/>`).join("");
   add(X, Y, w, d,
     `<g stroke="#e2e8f0" stroke-width="3" stroke-linecap="round">${legs}</g>`
     + body(faces(box(X, Y, w, d, h, Z0), { top: "#2a2f5a", left: "#1b1f3f", right: "#252a52" })
@@ -129,14 +129,17 @@ const nodes = [];
   sides.forEach((side, j) => {
     const pts = side(0.7 + rand() * 2.2, Math.round((rand() - 0.5) * 8) / 2);
     const colour = prism[(k + j * 2) % prism.length];
-    wires.push({ d: `M${pts.map((p) => pt(P(...p))).join(" L")}`, colour });
+    wires.push({ d: `M${pts.map((p) => pt(P(...p))).join(" ")}`, colour });
     const [, , bend, far] = pts;
     const along = 0.15 + rand() * 0.2;
     const mid = [bend[0] + (far[0] - bend[0]) * along, bend[1] + (far[1] - bend[1]) * along];
     for (const p of [bend, mid]) nodes.push({ at: P(...p), colour });
   });
 });
-const diamond = ([x, y], r) => `M${f(x)} ${f(y - r / 2)} L${f(x + r)} ${f(y)} L${f(x)} ${f(y + r / 2)} L${f(x - r)} ${f(y)} Z`;
+const diamond = ([x, y], r) => `M${f(x)} ${f(y - r / 2)} ${f(x + r)} ${f(y)} ${f(x)} ${f(y + r / 2)} ${f(x - r)} ${f(y)}Z`;
+// Markup strings, so the board carries no per-element closing tags or style-scope attributes.
+const wirePaths = (coloured) => wires.map((w) => `<path d="${w.d}"${coloured ? ` stroke="${w.colour}"` : ""}/>`).join("");
+const nodePaths = (r, attrs) => nodes.map((n) => `<path d="${diamond(n.at, r)}"${attrs(n)}/>`).join("");
 const [haloX, haloY] = P(5, 5, Z0);
 ---
 <svg class:list={[className, { blueprint: !board }]} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -169,36 +172,26 @@ const [haloX, haloY] = P(5, 5, Z0);
       <rect width={W} height={H} fill="url(#board-bg)" />
       <rect width={W} height={H} fill="url(#board-grid)" />
       <ellipse cx={haloX} cy={haloY} rx="190" ry="120" fill="url(#board-halo)" />
-      <g fill="none" stroke-width="5" stroke-linejoin="round" stroke-opacity="0.35" filter="url(#board-glow)">
-        {wires.map((w) => <path d={w.d} stroke={w.colour} />)}
-      </g>
-      <g fill="none" stroke-width="1.6" stroke-linejoin="round">
-        {wires.map((w) => <path d={w.d} stroke={w.colour} />)}
-      </g>
-      <g>
-        {nodes.map((n) => <path d={diamond(n.at, 9)} fill={n.colour} opacity="0.6" filter="url(#board-glow)" />)}
-        {nodes.map((n) => <path d={diamond(n.at, 5)} fill="#f8fafc" />)}
-      </g>
+      <g id="board-wires" fill="none" stroke-linejoin="round" set:html={wirePaths(true)} />
+      <use href="#board-wires" stroke-width="5" stroke-opacity="0.35" filter="url(#board-glow)" />
+      <use href="#board-wires" stroke-width="1.6" />
+      <g set:html={nodePaths(9, (n) => ` fill="${n.colour}" opacity="0.6" filter="url(#board-glow)"`) + nodePaths(5, () => ` fill="#f8fafc"`)} />
     </>
   ) : (
     <>
       <rect width={W} height={H} fill="#0a0a0a" />
       <rect width={W} height={H} fill="url(#board-grid)" />
-      <g fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round">
-        {wires.map((w) => <path d={w.d} />)}
-      </g>
-      <g fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1">
-        {nodes.map((n) => <path d={diamond(n.at, 4)} />)}
-      </g>
+      <g fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round" set:html={wirePaths(false)} />
+      <g fill="#0a0a0a" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1" set:html={nodePaths(4, () => "")} />
     </>
   )}
-  <g class="devices">{devices.map((d) => <g set:html={d.svg} />)}</g>
+  <g class="devices" set:html={devices.map((d) => `<g>${d.svg}</g>`).join("")} />
 </svg>
 
-<style>
+<style is:global>
   /* The blueprint redraws every device part as a dark fill with a thin sky outline. */
-  .blueprint .devices :global(:is(path, rect, circle, ellipse)) { fill: #0a0a0a; stroke: #38bdf8; stroke-opacity: 0.55; stroke-width: 1; }
-  .blueprint .devices :global(text) { fill: #38bdf8; fill-opacity: 0.7; stroke: none; }
-  .blueprint .devices :global(.prism-top) { fill: url(#board-prism); fill-opacity: 0.85; }
-  .blueprint .devices :global(.glow) { display: none; }
+  .blueprint .devices :is(path, rect, circle, ellipse) { fill: #0a0a0a; stroke: #38bdf8; stroke-opacity: 0.55; stroke-width: 1; }
+  .blueprint .devices text { fill: #38bdf8; fill-opacity: 0.7; stroke: none; }
+  .blueprint .devices .prism-top { fill: url(#board-prism); fill-opacity: 0.85; }
+  .blueprint .devices .glow { display: none; }
 </style>
