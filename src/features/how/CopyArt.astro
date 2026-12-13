@@ -35,13 +35,6 @@ const [tipX, tipY] = (() => {
 })();
 ---
 <svg class="how-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-  <defs>
-    <pattern id="how-copy-dots" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#0284c7" fill-opacity="0.18" />
-    </pattern>
-  </defs>
-  <rect width={W} height={H} fill="#e0f2fe" />
-  <rect width={W} height={H} fill="url(#how-copy-dots)" />
 
   <g stroke={INK} stroke-width="1.5" stroke-linejoin="round">
     <Fragment set:html={faces(base, CARD)} />

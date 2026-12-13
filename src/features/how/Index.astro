@@ -7,9 +7,9 @@ import AgentArt from "./AgentArt.astro";
 import LiveArt from "./LiveArt.astro";
 
 const steps = [
-  { line: "Copy your prompt", Art: CopyArt, accent: "var(--red)", band: "#e0f2fe" },
-  { line: "Hand it to your agent", Art: AgentArt, accent: "var(--violet)", band: "var(--ink)", dark: true },
-  { line: "Gleam builds and deploys it", Art: LiveArt, accent: "var(--green)", band: "#dcfce7" },
+  { line: "Copy your prompt", Art: CopyArt, band: "#e0f2fe" },
+  { line: "Hand it to your agent", Art: AgentArt, band: "var(--ink)", dark: true },
+  { line: "Gleam builds and deploys it", Art: LiveArt, band: "#dcfce7" },
 ];
 ---
 <section data-feature="how" id="how" class="stage how" aria-labelledby="how-title">
@@ -17,14 +17,14 @@ const steps = [
     <h2 id="how-title">From Prompt to <span>Publish</span></h2>
   </div>
   <ol class="steps">
-    {steps.map(({ line, Art, accent, band, dark }, i) => (
-      <li class:list={["step", { flip: i % 2 === 1, dark }]} style={`--accent: ${accent}; --band: ${band}`}>
+    {steps.map(({ line, Art, band, dark }, i) => (
+      <li class:list={["step", { flip: i % 2 === 1, dark }]} style={`--band: ${band}`}>
         <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <line x1="0" y1={i % 2 ? 0 : 100} x2="100" y2={i % 2 ? 100 : 0} stroke="#0A0A0A" stroke-width="4" vector-effect="non-scaling-stroke" />
         </svg>
         <div class="step-in">
           <p class="line">{line}</p>
-          <div class="panel"><Art /></div>
+          <div class:list={["panel", { bleed: dark }]}><Art /></div>
         </div>
       </li>
     ))}
@@ -49,8 +49,8 @@ const steps = [
   .flip .line { order: 2; }
   .flip .panel { order: 1; justify-self: start; }
 
-  .panel { aspect-ratio: 4 / 3; width: 100%; max-width: 34rem; justify-self: end; border: 2px solid var(--ink); border-radius: var(--radius-md); overflow: hidden; background: var(--sky); box-shadow: 8px 8px 0 var(--accent); }
-  .dark .panel { border-color: #ffffff4d; }
+  .panel { aspect-ratio: 4 / 3; width: 100%; max-width: 36rem; justify-self: end; }
+  .bleed { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
   .panel :global(.how-art) { display: block; width: 100%; height: 100%; }
   .line { margin: 0; max-width: 14ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
 
@@ -58,6 +58,6 @@ const steps = [
     .how { --cut: 32px; }
     .step-in, .flip .step-in { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .flip .line, .flip .panel { order: 0; }
-    .panel { justify-self: stretch; max-width: none; box-shadow: 6px 6px 0 var(--accent); }
+    .panel { justify-self: stretch; max-width: none; }
   }
 </style>
