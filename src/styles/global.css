@@ -97,8 +97,8 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 }
 
 /* Prompt stages: one full-width band per feature section. */
-.stage { position: relative; border-top: 2px solid var(--ink); overflow: hidden; min-height: 100svh; display: flex; flex-direction: column; }
-.stage .wrap { position: relative; z-index: 1; flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3vh, 32px); padding-top: 64px; padding-bottom: 64px; }
+.stage { position: relative; border-top: 2px solid var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.stage .wrap { position: relative; z-index: 1; flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3vh, 32px); padding-top: clamp(96px, 13vh, 128px); padding-bottom: clamp(96px, 13vh, 128px); }
 .stage-dark { background: var(--ink); color: var(--paper); }
 .stage-light { background: var(--sky); color: var(--ink); }
 .stage .stage-art { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -170,7 +170,6 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 /* Phones: sections size to their content, the art steps back, Copy spans the card,
    the hero title sits on the page, each tag stays one slim row, and the seam slants. */
 @media (max-width: 767px) {
-  .stage { min-height: 0; }
   .stage .wrap { padding-top: 56px; padding-bottom: 64px; }
   .stage .stage-art { display: none; }
   .prompt-top { flex-direction: column; align-items: stretch; }
