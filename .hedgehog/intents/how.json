@@ -1,7 +1,7 @@
 {
   "id": "how",
   "goal": "A permaweb developer sees, right below the hero, what happens after they copy a prompt: copy it, hand it to their AI coding agent, and the agent builds the project and deploys it to Arweave when they say so.",
-  "outcome": "src/features/how/Index.astro renders a section (data-feature=\"how\", id=\"how\") directly after the hero and before Devices, with the h2 'From Prompt to Publish' and three steps stacked vertically, each one line beside its illustration: 'Copy your prompt', 'Hand it to your agent', 'Gleam builds and deploys it' No step labels or eyebrow Each step has an original isometric SVG illustration drawn at build time (deterministic, aria-hidden) in the site's prism palette. No links, no JavaScript, no external assets; readable without JS; respects prefers-reduced-motion; stacks on phones.",
+  "outcome": "src/features/how/Index.astro renders a section (data-feature=\"how\", id=\"how\") directly after the hero and before Devices, with the h2 'From Prompt to Publish' and three steps stacked vertically, each one line beside its illustration: 'Copy your prompt', 'Hand it to your agent', 'Gleam Factory builds and deploys it' No step labels or eyebrow Each step has an original isometric SVG illustration drawn at build time (deterministic, aria-hidden) in the site's prism palette. No links, no JavaScript, no external assets; readable without JS; respects prefers-reduced-motion; stacks on phones.",
   "priority": 100,
   "requirements": [],
   "depends_on": []
