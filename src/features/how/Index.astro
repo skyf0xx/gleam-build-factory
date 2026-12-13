@@ -1,7 +1,7 @@
 ---
 // How it works: what happens after a prompt is copied, in three steps.
 // A section of the landing page (src/pages/index.astro renders it), with no page of its own.
-// Each step is a full-width band; bands meet on alternating slants, like the hero's seam.
+// Each step is a full-width band; bands meet on alternating slants, echoing the hero's seam.
 import CopyArt from "./CopyArt.astro";
 import AgentArt from "./AgentArt.astro";
 import LiveArt from "./LiveArt.astro";
@@ -19,9 +19,6 @@ const steps = [
   <ol class="steps">
     {steps.map(({ line, Art, band, dark }, i) => (
       <li class:list={["step", { flip: i % 2 === 1, dark }]} style={`--band: ${band}`}>
-        <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <line x1="0" y1={i % 2 ? 0 : 100} x2="100" y2={i % 2 ? 100 : 0} stroke="#0A0A0A" stroke-width="4" vector-effect="non-scaling-stroke" />
-        </svg>
         <div class="step-in">
           <p class="line">{line}</p>
           <div class:list={["panel", { bleed: dark }]}><Art /></div>
@@ -41,7 +38,6 @@ const steps = [
   .step { position: relative; background: var(--band); padding: calc(var(--cut) + clamp(24px, 5vh, 48px)) 0 clamp(48px, 9vh, 96px); clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
   .step.flip { clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%); }
   .step + .step { margin-top: calc(-1 * var(--cut)); }
-  .seam { position: absolute; top: 0; left: 0; width: 100%; height: var(--cut); pointer-events: none; }
   .dark { color: var(--paper); }
 
   .step-in { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
