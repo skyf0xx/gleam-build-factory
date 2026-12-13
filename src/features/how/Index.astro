@@ -1,45 +1,63 @@
 ---
 // How it works: what happens after a prompt is copied, in three steps.
 // A section of the landing page (src/pages/index.astro renders it), with no page of its own.
+// Each step is a full-width band; bands meet on alternating slants, like the hero's seam.
 import CopyArt from "./CopyArt.astro";
 import AgentArt from "./AgentArt.astro";
 import LiveArt from "./LiveArt.astro";
+
+const steps = [
+  { line: "Copy your prompt", Art: CopyArt, accent: "var(--red)", band: "#e0f2fe" },
+  { line: "Hand it to your agent", Art: AgentArt, accent: "var(--violet)", band: "var(--ink)", dark: true },
+  { line: "Gleam builds and deploys it", Art: LiveArt, accent: "var(--green)", band: "#dcfce7" },
+];
 ---
 <section data-feature="how" id="how" class="stage how" aria-labelledby="how-title">
   <div class="wrap">
     <h2 id="how-title">From Prompt to <span>Publish</span></h2>
-    <ol class="steps">
-      <li class="step" style="--accent: var(--red)">
-        <p class="line">Copy your prompt</p>
-        <div class="panel"><CopyArt /></div>
-      </li>
-      <li class="step" style="--accent: var(--violet)">
-        <p class="line">Hand it to your agent</p>
-        <div class="panel"><AgentArt /></div>
-      </li>
-      <li class="step" style="--accent: var(--green)">
-        <p class="line">Gleam builds and deploys it</p>
-        <div class="panel"><LiveArt /></div>
-      </li>
-    </ol>
   </div>
+  <ol class="steps">
+    {steps.map(({ line, Art, accent, band, dark }, i) => (
+      <li class:list={["step", { flip: i % 2 === 1, dark }]} style={`--accent: ${accent}; --band: ${band}`}>
+        <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <line x1="0" y1={i % 2 ? 0 : 100} x2="100" y2={i % 2 ? 100 : 0} stroke="#0A0A0A" stroke-width="4" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="step-in">
+          <p class="line">{line}</p>
+          <div class="panel"><Art /></div>
+        </div>
+      </li>
+    ))}
+  </ol>
 </section>
 
 <style>
-  .how { background: var(--paper); color: var(--ink); }
-  .how .wrap { gap: clamp(32px, 6vh, 64px); }
+  .how { --cut: clamp(36px, 7vw, 110px); background: var(--paper); color: var(--ink); }
+  .how .wrap { flex: none; padding-bottom: clamp(40px, 7vh, 72px); }
   .how h2 { font-size: clamp(40px, 6.4vw, 92px); line-height: 0.98; letter-spacing: -0.045em; text-wrap: balance; }
   .how h2 span { background: linear-gradient(90deg, var(--red), var(--violet) 30%, var(--blue) 55%, var(--green) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-  .steps { list-style: none; margin: 0; padding: 0; border-bottom: 2px solid var(--ink); }
-  .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding: clamp(28px, 5vh, 48px) 0; border-top: 2px solid var(--ink); }
-  .panel { aspect-ratio: 4 / 3; width: 100%; max-width: 34rem; justify-self: end; border: 2px solid var(--ink); border-radius: var(--radius-md); overflow: hidden; background: var(--sky); box-shadow: 8px 8px 0 var(--accent); }
-  .panel :global(.how-art) { display: block; width: 100%; height: 100%; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { position: relative; background: var(--band); padding: calc(var(--cut) + clamp(24px, 5vh, 48px)) 0 clamp(48px, 9vh, 96px); clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
+  .step.flip { clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 100%); }
+  .step + .step { margin-top: calc(-1 * var(--cut)); }
+  .seam { position: absolute; top: 0; left: 0; width: 100%; height: var(--cut); pointer-events: none; }
+  .dark { color: var(--paper); }
 
+  .step-in { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
+  .flip .step-in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .flip .line { order: 2; }
+  .flip .panel { order: 1; justify-self: start; }
+
+  .panel { aspect-ratio: 4 / 3; width: 100%; max-width: 34rem; justify-self: end; border: 2px solid var(--ink); border-radius: var(--radius-md); overflow: hidden; background: var(--sky); box-shadow: 8px 8px 0 var(--accent); }
+  .dark .panel { border-color: #ffffff4d; }
+  .panel :global(.how-art) { display: block; width: 100%; height: 100%; }
   .line { margin: 0; max-width: 14ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
 
   @media (max-width: 767px) {
-    .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .how { --cut: 32px; }
+    .step-in, .flip .step-in { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .flip .line, .flip .panel { order: 0; }
     .panel { justify-self: stretch; max-width: none; box-shadow: 6px 6px 0 var(--accent); }
   }
 </style>
