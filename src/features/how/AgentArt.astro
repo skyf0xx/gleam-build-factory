@@ -1,0 +1,97 @@
+---
+// Step 2: the prompt rides a belt into the agent's terminal; the work comes out the other side.
+import { iso, faces, f, PRISM } from "./iso.js";
+const W = 400, H = 300, S = 20;
+const { P, box, onTop, onLeft, onRight } = iso(S, 175, 108);
+const LINE = "#0b1020";
+const BELT = ["#1e293b", "#0f172a", "#111827"];
+const BODY = ["#64748b", "#1e293b", "#334155"];
+const PAPER = ["#ffffff", "#cbd5e1", "#94a3b8"];
+const bY = 3, bD = 1.6, bH = 8;
+const T = { X: 3, Y: 1.4, w: 3.2, d: 3.8, h: 72 };
+
+const belt = (from, to) => {
+  const b = box(from, bY, to - from, bD, bH);
+  const ticks = [];
+  for (let x = Math.ceil(from); x < to; x++) ticks.push(`M${P(x, bY, bH).map(f).join(" ")} L${P(x, bY + bD, bH).map(f).join(" ")}`);
+  return { b, ticks: ticks.join(" ") };
+};
+const behind = belt(-8, T.X + 0.5);
+const front = belt(T.X + T.w - 0.5, 15);
+const card = box(-2.6, bY + 0.2, 1.9, bD - 0.4, 3, bH);
+const terminal = box(T.X, T.Y, T.w, T.d, T.h);
+const sw = T.w * S;
+const code = [[22, "#a78bfa"], [34, "#38bdf8"], [16, "#4ade80"], [28, "#fde047"]];
+const out = [
+  { X: 7.6, h: 20, c: PRISM[1] },
+  { X: 9.8, h: 26, c: PRISM[3] },
+  { X: 12, h: 18, c: PRISM[4] },
+];
+const [hx, hy] = P(T.X + T.w / 2, T.Y + T.d / 2, 40);
+---
+<svg class="how-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="how-agent-bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#16203a" />
+      <stop offset="1" stop-color="#05070d" />
+    </radialGradient>
+    <radialGradient id="how-agent-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7c3aed" stop-opacity="0.5" />
+      <stop offset="0.55" stop-color="#0284c7" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="how-agent-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#38bdf8" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="how-agent-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+  </defs>
+  <rect width={W} height={H} fill="url(#how-agent-bg)" />
+  <rect width={W} height={H} fill="url(#how-agent-grid)" />
+  <ellipse cx={hx} cy={hy} rx="150" ry="95" fill="url(#how-agent-halo)" />
+
+  <g stroke="#334155" stroke-width="1" stroke-linejoin="round">
+    <Fragment set:html={faces(behind.b, BELT)} />
+    <path d={behind.ticks} stroke="#475569" />
+  </g>
+  <g stroke={LINE} stroke-width="1.5" stroke-linejoin="round" class="ride">
+    <Fragment set:html={faces(card, PAPER)} />
+    <g transform={onTop(-2.6, bY + 0.2, bH + 3)} stroke="none">
+      <rect x="5" y="5" width="4" height="3" rx="1.5" fill="#7C3AED" />
+      <rect x="11" y="5" width="20" height="3" rx="1.5" fill="#0a0a0a" />
+      <rect x="5" y="11" width="24" height="3" rx="1.5" fill="#94a3b8" />
+      <rect x="5" y="17" width="16" height="3" rx="1.5" fill="#94a3b8" />
+    </g>
+  </g>
+
+  <g stroke={LINE} stroke-width="1.5" stroke-linejoin="round">
+    <Fragment set:html={faces(terminal, BODY)} />
+  </g>
+  <g transform={onLeft(T.X, T.Y + T.d, T.h)}>
+    <rect x="7" y="8" width={sw - 14} height="44" rx="4" fill="#020617" stroke="#38bdf8" stroke-opacity="0.5" />
+    <text x="13" y="24" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="11" font-weight="700">&gt;_</text>
+    {code.map(([len, c], i) => <rect x={i % 2 ? 19 : 13} y={30 + i * 5} width={Math.min(len, sw - 32)} height="2.5" rx="1.25" fill={c} />)}
+    <rect class="blink" x="31" y="16" width="5" height="9" fill="#38bdf8" />
+  </g>
+  <g transform={onRight(T.X + T.w, T.Y + T.d, T.h)} stroke="none">
+    <rect x={(T.Y + T.d - bY - bD) * S - 2} y={T.h - bH - 22} width={bD * S + 4} height={22 + bH} rx="3" fill="#020617" />
+    {PRISM.map((c, i) => <circle cx={10 + i * 9} cy="10" r="2.4" fill={c[0]} />)}
+  </g>
+  <path d={terminal.top} fill="none" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="2" filter="url(#how-agent-glow)" />
+
+  <g stroke="#334155" stroke-width="1" stroke-linejoin="round">
+    <Fragment set:html={faces(front.b, BELT)} />
+    <path d={front.ticks} stroke="#475569" />
+  </g>
+  <g stroke={LINE} stroke-width="1.5" stroke-linejoin="round">
+    {out.map((o) => <Fragment set:html={faces(box(o.X, bY + 0.3, 1, 1, o.h, bH), o.c)} />)}
+  </g>
+</svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .ride { animation: how-ride 3.2s ease-in-out infinite alternate; }
+    .blink { animation: how-blink 1.1s steps(1) infinite; }
+  }
+  @keyframes how-ride { from { translate: -6px -3px; } to { translate: 6px 3px; } }
+  @keyframes how-blink { 50% { opacity: 0; } }
+</style>

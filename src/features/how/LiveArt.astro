@@ -1,0 +1,94 @@
+---
+// Step 3: the build goes live: a beacon carrying the prism mark rises over a wired permaweb.
+// Drawn at build time from a fixed seed, so every build is identical.
+import { iso, faces, f, pt, PRISM } from "./iso.js";
+let seed = 90210;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const W = 400, H = 300, S = 22, N = 8;
+const { P, box } = iso(S, 200, 97);
+const INK = "#0a0a0a";
+const C = N / 2;
+
+const ground = box(0, 0, N, N, 10, -10);
+const gridLines = [];
+for (let i = 1; i < N; i++) {
+  gridLines.push(`M${pt(P(i, 0))} L${pt(P(i, N))}`, `M${pt(P(0, i))} L${pt(P(N, i))}`);
+}
+
+const spots = [[1, 4], [1, 7], [4, 1], [7, 1], [7, 4], [4, 7], [2, 5.8], [6, 2.2]];
+const traces = spots.map(([x, y], i) => ({
+  d: `M${pt(P(C, C))} L${pt(P(x, C))} L${pt(P(x, y))}`,
+  colour: PRISM[i % PRISM.length][2],
+}));
+const things = spots.map(([x, y], i) => {
+  const s = 0.9;
+  return { depth: x + y, svg: faces(box(x - s / 2, y - s / 2, s, s, Math.round(10 + rand() * 26)), PRISM[(i + 2) % PRISM.length]) };
+});
+const ped = 1.8;
+things.push({ depth: 2 * C, svg: faces(box(C - ped / 2, C - ped / 2, ped, ped, 26), ["#334155", "#0f172a", "#1e293b"]) });
+things.sort((a, b) => a.depth - b.depth);
+
+const [bx, by] = P(C, C, 26);
+const top = by - 118;
+const R = 24;
+const hex = (k) => [bx + R * Math.cos(((k * 60 - 90) * Math.PI) / 180), top + R * Math.sin(((k * 60 - 90) * Math.PI) / 180)];
+const wedges = ["#E11D48", "#0284C7", "#16A34A", "#FACC15", "#7C3AED"];
+const inner = (k) => [bx + (R - 5) * Math.cos(((k * 60 - 90) * Math.PI) / 180), top + (R - 5) * Math.sin(((k * 60 - 90) * Math.PI) / 180)];
+const [cx0, cy0] = P(C, C);
+---
+<svg class="how-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="how-live-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#e0f2fe" />
+    </linearGradient>
+    <linearGradient id="how-live-beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.7" />
+      <stop offset="0.5" stop-color="#a78bfa" stop-opacity="0.35" />
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0" />
+    </linearGradient>
+    <filter id="how-live-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+  </defs>
+  <rect width={W} height={H} fill="url(#how-live-sky)" />
+
+  <g stroke={INK} stroke-width="2" stroke-linejoin="round">
+    <path d={ground.left} fill="#7dd3fc" />
+    <path d={ground.right} fill="#38bdf8" />
+    <path d={ground.top} fill="#f0f9ff" />
+  </g>
+  <path d={gridLines.join(" ")} stroke="#0284c7" stroke-opacity="0.15" fill="none" />
+
+  <g class="pulse" fill="none" stroke="#0284c7" stroke-width="1.5">
+    <ellipse cx={cx0} cy={cy0} rx="44" ry="22" />
+    <ellipse cx={cx0} cy={cy0} rx="70" ry="35" stroke-opacity="0.5" />
+  </g>
+
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    {traces.map((t) => <path d={t.d} stroke={INK} stroke-width="5" />)}
+    {traces.map((t) => <path d={t.d} stroke={t.colour} stroke-width="2.5" />)}
+  </g>
+
+  <g stroke={INK} stroke-width="1.5" stroke-linejoin="round">
+    {things.map((t) => <Fragment set:html={t.svg} />)}
+  </g>
+
+  <path class="beam" d={`M${f(bx - 16)} ${f(by)} L${f(bx - 9)} ${f(top)} L${f(bx + 9)} ${f(top)} L${f(bx + 16)} ${f(by)} Z`} fill="url(#how-live-beam)" />
+  <g class="beacon">
+    <polygon points={[0, 1, 2, 3, 4, 5].map((k) => pt(hex(k))).join(" ")} fill="#a78bfa" opacity="0.55" filter="url(#how-live-glow)" />
+    <polygon points={[0, 1, 2, 3, 4, 5].map((k) => pt(hex(k))).join(" ")} fill={INK} stroke={INK} stroke-width="2" stroke-linejoin="round" />
+    {wedges.map((c, i) => <path d={`M${f(bx)} ${f(top)} L${pt(inner(i))} L${pt(inner(i + 1))} Z`} fill={c} />)}
+  </g>
+</svg>
+
+<style>
+  .pulse ellipse { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .beacon { animation: how-float 3.2s ease-in-out infinite alternate; }
+    .beam { animation: how-glow 3.2s ease-in-out infinite alternate; }
+    .pulse ellipse { animation: how-pulse 3.2s ease-out infinite; }
+    .pulse ellipse:nth-child(2) { animation-delay: -1.6s; }
+  }
+  @keyframes how-float { from { translate: 0 2px; } to { translate: 0 -5px; } }
+  @keyframes how-glow { from { opacity: 0.6; } to { opacity: 1; } }
+  @keyframes how-pulse { from { scale: 0.6; opacity: 1; } to { scale: 1.6; opacity: 0; } }
+</style>

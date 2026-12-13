@@ -1,0 +1,83 @@
+---
+// Step 1: a prompt card with its copy lifting off it, and the pointer on Copy.
+import { iso, faces, f } from "./iso.js";
+const W = 400, H = 300, S = 24, K = S / 20;
+const { P, box, onTop } = iso(S, 196, 107);
+const INK = "#0a0a0a";
+const CARD = ["#ffffff", "#cbd5e1", "#94a3b8"];
+const w = 8, d = 5, h = 6;
+
+// The prompt as lines of text: [width, colour] per token, one row per line.
+const rows = [
+  [[10, "#7C3AED"], [92, INK]],
+  [[46, "#94a3b8"], [30, "#38bdf8"], [40, "#94a3b8"]],
+  [[70, "#94a3b8"], [44, "#94a3b8"]],
+  [[34, "#94a3b8"], [26, "#4ade80"], [52, "#94a3b8"]],
+];
+const text = (ghost) => rows.map((row, r) => {
+  let u = 12;
+  return row.map(([len, colour]) => {
+    const bar = `<rect x="${u}" y="${14 + r * 13}" width="${len}" height="6" rx="3" fill="${colour}" opacity="${ghost ? 0.75 : 1}"/>`;
+    u += len + 5;
+    return bar;
+  }).join("");
+}).join("");
+
+const base = box(0, 0, w, d, h);
+const ghostAt = { X: -2, z: 40 };
+const ghost = box(ghostAt.X, 0, w, d, h, ghostAt.z);
+const shadow = box(ghostAt.X + 0.3, 0.3, w, d, 0, h);
+const sparks = [[-3, 1.5, 40], [8.6, 0.4, 22], [1, 6, 4]].map(([X, Y, Z]) => P(X, Y, Z));
+const [tipX, tipY] = (() => {
+  const [ox, oy] = P(0, 0, h);
+  const u = 148 * K, v = 88 * K;
+  return [ox + u - v, oy + (u + v) / 2];
+})();
+---
+<svg class="how-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="how-copy-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#0284c7" fill-opacity="0.18" />
+    </pattern>
+  </defs>
+  <rect width={W} height={H} fill="#e0f2fe" />
+  <rect width={W} height={H} fill="url(#how-copy-dots)" />
+
+  <g stroke={INK} stroke-width="1.5" stroke-linejoin="round">
+    <Fragment set:html={faces(base, CARD)} />
+  </g>
+  <g transform={`${onTop(0, 0, h)} scale(${K})`} stroke="none">
+    <Fragment set:html={text(false)} />
+    <rect x="108" y="72" width="44" height="18" rx="9" fill="#E11D48" stroke={INK} stroke-width="1.5" />
+    <text x="130" y="85" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Copy</text>
+  </g>
+  <path d={shadow.top} fill={INK} opacity="0.1" />
+
+  <g class="lift">
+    <g stroke={INK} stroke-width="1.5" stroke-linejoin="round">
+      <Fragment set:html={faces(ghost, CARD)} />
+      <path d={ghost.top} fill="none" stroke="#7C3AED" stroke-dasharray="5 4" stroke-width="1.5" transform="translate(0 -0.5)" />
+    </g>
+    <g transform={`${onTop(ghostAt.X, 0, ghostAt.z + h)} scale(${K})`} stroke="none">
+      <Fragment set:html={text(true)} />
+    </g>
+  </g>
+
+  <g fill="#FACC15" stroke={INK} stroke-width="1.25" stroke-linejoin="round">
+    {sparks.map(([x, y]) => <path d={`M${f(x)} ${f(y - 7)} L${f(x + 2.5)} ${f(y - 2.5)} L${f(x + 7)} ${f(y)} L${f(x + 2.5)} ${f(y + 2.5)} L${f(x)} ${f(y + 7)} L${f(x - 2.5)} ${f(y + 2.5)} L${f(x - 7)} ${f(y)} L${f(x - 2.5)} ${f(y - 2.5)} Z`} />)}
+  </g>
+
+  <g transform={`translate(${f(tipX + 2)} ${f(tipY + 2)})`}>
+    <g fill="none" stroke={INK} stroke-width="1.5" stroke-linecap="round">
+      <path d="M-7 -7 L-11 -11" /><path d="M0 -9 L0 -15" /><path d="M-9 0 L-15 0" />
+    </g>
+    <path d="M0 0 L0 22 L5.5 17 L9.5 26 L13.5 24.2 L9.5 15.4 L17 15 Z" fill="#ffffff" stroke={INK} stroke-width="1.5" stroke-linejoin="round" />
+  </g>
+</svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .lift { animation: how-lift 3.2s ease-in-out infinite alternate; }
+  }
+  @keyframes how-lift { from { translate: 0 2px; } to { translate: 0 -5px; } }
+</style>
