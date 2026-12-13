@@ -3,6 +3,11 @@
   "description": "Copyable Hedgehog prompts for building on the permaweb.",
   "shape": "frontend",
   "features": {
+    "how": {
+      "kind": "page",
+      "title": "How it works",
+      "index": true
+    },
     "devices": {
       "kind": "page",
       "title": "Devices",
