@@ -9,7 +9,7 @@ import LiveArt from "./LiveArt.astro";
 const steps = [
   { line: "Copy your prompt", Art: CopyArt, band: "#e0f2fe" },
   { line: "Hand it to your agent", Art: AgentArt, band: "var(--ink)", dark: true },
-  { line: "Gleam builds and deploys it", Art: LiveArt, band: "#dcfce7" },
+  { line: "Gleam Factory builds and deploys it", Art: LiveArt, band: "#dcfce7" },
 ];
 ---
 <section data-feature="how" id="how" class="stage how" aria-labelledby="how-title">
@@ -48,7 +48,7 @@ const steps = [
   .panel { aspect-ratio: 4 / 3; width: 100%; max-width: 36rem; justify-self: end; }
   .bleed { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
   .panel :global(.how-art) { display: block; width: 100%; height: 100%; }
-  .line { margin: 0; max-width: 14ch; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
+  .line { margin: 0; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
 
   @media (max-width: 767px) {
     .how { --cut: 32px; }
