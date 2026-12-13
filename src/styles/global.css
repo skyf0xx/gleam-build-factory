@@ -145,6 +145,28 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 .stage-dark .copy-status { color: #a1a1aa; }
 .stage-light .copy-status { color: var(--muted); }
 
+/* Copied: the card's contents step back and one bold message fills the card for a few seconds. */
+.prompt { position: relative; }
+.prompt-copied { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 2vw, 24px); padding: 24px; border-radius: calc(var(--radius-md) - 2px); background: inherit; opacity: 0; visibility: hidden; pointer-events: none; }
+.prompt[data-state="copied"] .prompt-copied { opacity: 1; visibility: visible; }
+.prompt[data-state="copied"] > :not(.prompt-copied) { opacity: 0; pointer-events: none; }
+.prompt[data-state="copied"] .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.copied-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: clamp(52px, 5vw, 68px); height: clamp(52px, 5vw, 68px); border-radius: 999px; background: var(--green); color: var(--paper); border: 2px solid var(--ink); }
+.copied-badge svg { width: 55%; height: 55%; }
+.copied-text { display: flex; flex-direction: column; gap: 4px; }
+.copied-title { font-size: clamp(30px, 3.4vw, 48px); line-height: 1; font-weight: 800; letter-spacing: -0.035em; }
+.copied-next { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.35; font-weight: 600; }
+.stage-dark .copied-next { color: #d4d4d8; }
+.stage-light .copied-next { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .prompt > *, .prompt-copied { transition: opacity 160ms ease-out, visibility 160ms; }
+  .prompt[data-state="copied"] .copied-badge { animation: copied-pop 260ms ease-out both; }
+}
+@keyframes copied-pop { from { scale: 0.6; } 70% { scale: 1.08; } to { scale: 1; } }
+@media (max-width: 767px) {
+  .prompt-copied { flex-direction: column; text-align: center; }
+}
+
 /* Phones: sections size to their content, the art steps back, Copy spans the card,
    the hero title sits on the page, each tag stays one slim row, and the seam slants. */
 @media (max-width: 767px) {

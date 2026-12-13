@@ -20,6 +20,15 @@ const lead = leadLine(text);
     </button>
   </div>
   <p class="copy-status" id={`${id}-copy-status`} aria-live="polite"></p>
+  <div class="prompt-copied" aria-hidden="true">
+    <span class="copied-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 12.5l5 5L19.5 7" /></svg>
+    </span>
+    <span class="copied-text">
+      <span class="copied-title">Copied</span>
+      <span class="copied-next">Paste it into your coding agent in an empty folder.</span>
+    </span>
+  </div>
   <details class="prompt-more">
     <summary><span class="more">Show full prompt</span><span class="less">Hide full prompt</span></summary>
     <pre id={`${id}-prompt`} aria-label={label}>{text}</pre>
@@ -33,6 +42,7 @@ const lead = leadLine(text);
     const target = document.getElementById(button.dataset.copyFor ?? "");
     const status = document.getElementById(button.getAttribute("aria-describedby") ?? "");
     const label = button.querySelector(".copy-text");
+    const card = button.closest<HTMLElement>(".prompt");
     let timer: ReturnType<typeof setTimeout> | undefined;
     button.addEventListener("click", async () => {
       if (!target) return;
@@ -44,12 +54,17 @@ const lead = leadLine(text);
       }
       clearTimeout(timer);
       button.dataset.state = ok ? "copied" : "failed";
+      if (card && ok) card.dataset.state = "copied";
       if (label) label.textContent = ok ? "Copied" : "Copy prompt";
       if (status) status.textContent = ok ? "Copied. Paste it into your coding agent in an empty folder." : "Couldn't copy. The prompt is selected: press Ctrl+C or ⌘C.";
       timer = setTimeout(() => {
         delete button.dataset.state;
         if (label) label.textContent = "Copy prompt";
-      }, 1800);
+        if (card?.dataset.state) {
+          delete card.dataset.state;
+          if (status) status.textContent = "";
+        }
+      }, ok ? 3500 : 1800);
     });
   }
 </script>
