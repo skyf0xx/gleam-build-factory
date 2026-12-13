@@ -151,6 +151,9 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 .prompt[data-state="copied"] .prompt-copied { opacity: 1; visibility: visible; }
 .prompt[data-state="copied"] > :not(.prompt-copied) { opacity: 0; pointer-events: none; }
 .prompt[data-state="copied"] .copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.prompt[data-state="copied"]:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+/* With the full prompt open the card is tall: keep the message at the top, by the button. */
+.prompt:has(details[open]) .prompt-copied { align-items: flex-start; }
 .copied-badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: clamp(52px, 5vw, 68px); height: clamp(52px, 5vw, 68px); border-radius: 999px; background: var(--green); color: var(--paper); border: 2px solid var(--ink); }
 .copied-badge svg { width: 55%; height: 55%; }
 .copied-text { display: flex; flex-direction: column; gap: 4px; }
@@ -165,6 +168,7 @@ header.site .brand { font-weight: 800; color: var(--ink); }
 @keyframes copied-pop { from { scale: 0.6; } 70% { scale: 1.08; } to { scale: 1; } }
 @media (max-width: 767px) {
   .prompt-copied { flex-direction: column; text-align: center; }
+  .prompt:has(details[open]) .prompt-copied { align-items: center; justify-content: flex-start; }
 }
 
 /* Phones: sections size to their content, the art steps back, Copy spans the card,

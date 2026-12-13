@@ -44,6 +44,17 @@ const lead = leadLine(text);
     const label = button.querySelector(".copy-text");
     const card = button.closest<HTMLElement>(".prompt");
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const reset = () => {
+      clearTimeout(timer);
+      delete button.dataset.state;
+      if (label) label.textContent = "Copy prompt";
+      if (card?.dataset.state) {
+        delete card.dataset.state;
+        if (status) status.textContent = "";
+      }
+    };
+    // The card's contents are invisible under the message, so tabbing on brings them back.
+    button.addEventListener("focusout", () => { if (card?.dataset.state) reset(); });
     button.addEventListener("click", async () => {
       if (!target) return;
       const ok = await copyText(target.textContent ?? "");
@@ -57,14 +68,7 @@ const lead = leadLine(text);
       if (card && ok) card.dataset.state = "copied";
       if (label) label.textContent = ok ? "Copied" : "Copy prompt";
       if (status) status.textContent = ok ? "Copied. Paste it into your coding agent in an empty folder." : "Couldn't copy. The prompt is selected: press Ctrl+C or ⌘C.";
-      timer = setTimeout(() => {
-        delete button.dataset.state;
-        if (label) label.textContent = "Copy prompt";
-        if (card?.dataset.state) {
-          delete card.dataset.state;
-          if (status) status.textContent = "";
-        }
-      }, ok ? 6000 : 1800);
+      timer = setTimeout(reset, ok ? 6000 : 1800);
     });
   }
 </script>
