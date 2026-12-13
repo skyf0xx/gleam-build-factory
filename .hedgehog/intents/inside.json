@@ -1,0 +1,8 @@
+{
+  "id": "inside",
+  "goal": "A permaweb developer sees what the factory gives their agent: skills, generators and agents, and can open the Hedgehog repo for details.",
+  "outcome": "src/features/inside/Index.astro renders the last section of the index (data-feature=\"inside\", id=\"inside\"), after Apps, on a dark ink band, with the h2 'What's inside the factory?' and three items stacked vertically, each with a small original isometric SVG illustration drawn at build time (deterministic, aria-hidden) in the site's prism palette beside its name and line: Skills 'Knowledge of Arweave, AO and HyperBEAM, for your agent to understand the technologies it is building with.'; Generators 'Structured code so your agent spends less time setting things up and more time building.'; Agents 'Specialized agents, workflows and scripts that orchestrate the build process. See our repo for details' where 'details' links to https://github.com/skyf0xx/hedgehog. That is the section's only link. No JavaScript, readable without JS, respects prefers-reduced-motion, stacks on phones.",
+  "priority": 100,
+  "requirements": [],
+  "depends_on": []
+}

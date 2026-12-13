@@ -17,6 +17,11 @@
       "kind": "page",
       "title": "Apps",
       "index": true
+    },
+    "inside": {
+      "kind": "page",
+      "title": "Inside the factory",
+      "index": true
     }
   }
 }
